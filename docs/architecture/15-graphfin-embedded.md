@@ -97,11 +97,13 @@ query, and clean errors for server-only procedures.
 
 ### M0 verification record
 
-Verified in `graphfin-compile-arm64:tools` (linux/arm64, CentOS 7.9, GCC 8.4.0):
+**arm64** (`graphfin-compile-arm64:tools`, CentOS 7.9, GCC 8.4.0, incremental
+build tree):
 
 - `ninja -j 4 graphfin_embedded_smoke` built `libgraphfin.so` and
   `graphfin_embedded_smoke`; `./graphfin_embedded_smoke` exited 0 with
-  `graphfin_embedded_smoke: ALL PASSED` and `EngineVersion=4.5.2`.
+  `graphfin_embedded_smoke: ALL PASSED` (13 checks) and
+  `EngineVersion=4.5.2`.
 - `libgraphfin.so`: 260,128,472 bytes unstripped, 23,003,608 bytes stripped
   (text 22,153,059 bytes). Direct `DT_NEEDED` entries: `liblgraph.so`,
   `libvsag.so`, `libgomp.so.1`, `libopenblas.so.0`, `libz.so.1`,
@@ -111,10 +113,25 @@ Verified in `graphfin-compile-arm64:tools` (linux/arm64, CentOS 7.9, GCC 8.4.0):
   `lib64/lgraph/liblgraph.so` and `include/graphfin/graphfin.h`.
 - A default (server) configure with `GRAPH_FIN_EMBEDDED=OFF` still configures
   successfully.
-- Caveats: the build used the arm64 development image with
-  `QA_SKIP_IMAGE_PIN=1` and the incremental build tree, not the pinned
-  `images.lock` baseline. No x86_64, macOS or Windows build has been run for
-  this profile, and no sanitizer run has been done.
+
+**x86_64** (clean configure and build from the committed source, upstream
+`tugraph/tugraph-compile-centos7:latest` image with GCC 8.4.0 and CMake
+3.25.2):
+
+```bash
+cmake .. -DOURSYSTEM=centos7 -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DBUILD_PROCEDURE=OFF -DWITH_TESTS=ON -DENABLE_PYTHON_PLUGIN=OFF \
+  -DGRAPH_FIN_EMBEDDED=ON
+make -j2 graphfin_embedded_smoke
+```
+
+`graphfin_embedded_smoke` exited 0 with `ALL PASSED`; the stripped
+`libgraphfin.so` is 23,567,520 bytes. `ldd` shows only the same core runtime
+libraries plus `libquadmath.so.0` (transitive from OpenBLAS/gfortran).
+
+Caveats: neither build used the pinned arm64 `qa/local/images.lock` baseline
+(`QA_SKIP_IMAGE_PIN=1` for the arm64 development image). No macOS or Windows
+build, sanitizer run, or CI job for the embedded profile exists yet.
 
 ## Known gaps before calling this a product
 
@@ -134,6 +151,10 @@ The critical design review identified these blockers, in order:
 5. `DecodeBucket`/procedure capability policy, backup manifest/validation,
    reduced-feature store detection, sanitizers, performance budgets, 24/72-hour
    soak, packaging and cross-platform qualification.
+6. Dependency and symbol cleanup: `libgraphfin.so` still links `cpprest` for
+   JSON helpers used by `procedure.cpp`, still links `libvsag.so`/OpenBLAS/faiss
+   (vector indexes are not optional yet), and still exports internal Cypher
+   symbols (no visibility allowlist or version script yet).
 
 See `RELEASE.md` for the release qualification record and `docs/roadmap.md`
 for the series/embedded roadmap.
