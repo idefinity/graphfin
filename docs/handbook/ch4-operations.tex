@@ -182,7 +182,10 @@ REST 与 Bolt 的 LIST / MAP 结果单元是以 JSON \textbf{文本}返回的。
 \begin{lstlisting}[language=bash,caption={基础健康检查}]
 docker ps --filter name=graphfin
 docker logs --tail 200 graphfin
-curl -sS http://127.0.0.1:7071/
+docker logs graphfin 2>&1 | grep "Server started."
+curl -sS -X POST http://127.0.0.1:7071/login \
+  -H 'Content-Type: application/json' \
+  -d '{"user":"admin","password":"73@TuGraph"}'
 \end{lstlisting}
 
 服务日志中 \cmd{FATAL} 需要立即处理；预期内的 FATAL 只应出现在配置校验测试中。
