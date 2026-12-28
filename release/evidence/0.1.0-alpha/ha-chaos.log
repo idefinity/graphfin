@@ -4,7 +4,7 @@ rootdir: /workspace/build/output, configfile: pytest.ini
 plugins: anyio-3.6.2
 collecting ... collected 11 items
 
-test_ha_chaos.py::TestHAElection::test_all_nodes_start_and_elect 
+test_ha_chaos.py::TestHAElection::test_all_nodes_start_and_elect
 -------------------------------- live log setup --------------------------------
 2026-12-28 08:15:17 [    INFO] Starting 3-node HA cluster in /tmp/ha_chaos_test (test_ha_chaos.py:83)
 2026-12-28 08:15:17 [    INFO] Starting node 0: HTTP=36629 RPC=40179 (ha_util.py:232)
@@ -20,12 +20,12 @@ test_ha_chaos.py::TestHAElection::test_all_nodes_start_and_elect
 PASSED                                                                   [  9%]
 test_ha_chaos.py::TestHAElection::test_each_node_responds_to_cluster_info PASSED [ 18%]
 test_ha_chaos.py::TestHAElection::test_only_one_leader PASSED            [ 27%]
-test_ha_chaos.py::TestHAFailover::test_follower_restart 
+test_ha_chaos.py::TestHAFailover::test_follower_restart
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:15:22 [    INFO] Killing follower node 1 (test_ha_chaos.py:173)
 2026-12-28 08:15:24 [    INFO] Restarting follower node 1 (test_ha_chaos.py:180)
 PASSED                                                                   [ 36%]
-test_ha_chaos.py::TestHAFailover::test_leader_restart 
+test_ha_chaos.py::TestHAFailover::test_leader_restart
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:15:46 [    INFO] Killing leader node 0 (test_ha_chaos.py:190)
 2026-12-28 08:15:54 [    INFO] New leader elected: node 1 (test_ha_chaos.py:197)
@@ -43,29 +43,29 @@ test_ha_chaos.py::TestHAFailover::test_leader_restart
 [RpcSingleClient] RpcSingleClient logout succeeded
 [RpcSingleClient] RpcSingleClient logout succeeded
 PASSED                                                                   [ 45%]
-test_ha_chaos.py::TestHAFailover::test_leader_catch_up_after_restart 
+test_ha_chaos.py::TestHAFailover::test_leader_catch_up_after_restart
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:16:18 [    INFO] Killing and restarting leader node 1 (test_ha_chaos.py:212)
 PASSED                                                                   [ 54%]
-test_ha_chaos.py::TestHAFailover::test_two_node_quorum_lives 
+test_ha_chaos.py::TestHAFailover::test_two_node_quorum_lives
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:16:25 [    INFO] Killing follower 1, expecting 2-node quorum (test_ha_chaos.py:225)
 2026-12-28 08:16:28 [    INFO] Two-node quorum still committing writes (test_ha_chaos.py:232)
 PASSED                                                                   [ 63%]
-test_ha_chaos.py::TestHAWriteSurvival::test_write_survives_leader_kill 
+test_ha_chaos.py::TestHAWriteSurvival::test_write_survives_leader_kill
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:16:29 [    INFO] Killing leader node 0 (test_ha_chaos.py:250)
 PASSED                                                                   [ 72%]
-test_ha_chaos.py::TestHANetworkPartition::test_multiple_leader_restarts_stable 
+test_ha_chaos.py::TestHANetworkPartition::test_multiple_leader_restarts_stable
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:16:43 [    INFO] Round 0: killing leader 2 (test_ha_chaos.py:282)
 2026-12-28 08:16:53 [    INFO] Round 1: killing leader 0 (test_ha_chaos.py:282)
 PASSED                                                                   [ 81%]
-test_ha_chaos.py::TestHACrashLoop::test_crash_loop_single_node 
+test_ha_chaos.py::TestHACrashLoop::test_crash_loop_single_node
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:17:06 [    INFO] Crash-looping node 2 (4 iterations) (test_ha_chaos.py:306)
 PASSED                                                                   [ 90%]
-test_ha_chaos.py::TestHAWriteSurvivalCounter::test_counter_survives_failover 
+test_ha_chaos.py::TestHAWriteSurvivalCounter::test_counter_survives_failover
 -------------------------------- live log call ---------------------------------
 2026-12-28 08:17:33 [    INFO] Killing leader 1 for counter validation (test_ha_chaos.py:346)
 PASSED                                                                   [100%]

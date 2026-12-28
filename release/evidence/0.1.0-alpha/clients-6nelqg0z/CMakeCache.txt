@@ -333,7 +333,7 @@ DYNAMIC_LOOKUP_FLAGS_MODULE_SHARED:STRING=-Wl,--unresolved-symbols=ignore-all
 //Enable Address Sanitizer.
 ENABLE_ASAN:BOOL=OFF
 
-//enable building and linking on aarch64 
+//enable building and linking on aarch64
 ENABLE_BUILD_ON_AARCH64:BOOL=ON
 
 //Enable fulltext index.
@@ -920,4 +920,3 @@ header_location:INTERNAL=
 //Result of TRY_COMPILE
 project_compiles:INTERNAL=TRUE
 pxd_location:INTERNAL=
-
