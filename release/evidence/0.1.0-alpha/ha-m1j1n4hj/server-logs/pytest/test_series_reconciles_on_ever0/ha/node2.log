@@ -1,5 +1,5 @@
 [20261228 08:14:23.171446 0x0000ffff98ba8000 INFO  src/server/lgraph_server.cpp:179] Server starting in HA mode.
-[20261228 08:14:23.171649 0x0000ffff98ba8000 INFO  src/server/lgraph_server.cpp:201]
+[20261228 08:14:23.171649 0x0000ffff98ba8000 INFO  src/server/lgraph_server.cpp:201] 
 **********************************************************************
 *                 GraphFin Graph Database v4.5.2                     *
 *                                                                    *

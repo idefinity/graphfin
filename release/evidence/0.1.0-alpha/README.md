@@ -29,6 +29,11 @@ The source tree was clean when the gates ran: every `manifest.json` records
   tree plus opt-in build-speed settings in the build tree (PCH, gold linker,
   ccache). The exact `CMakeCache.txt` used by each gate is copied beside its
   manifest.
+- Every file in this directory is a byte-for-byte copy of the recorded gate
+  output. `.gitattributes` disables whitespace checks for
+  `release/evidence/**` so raw logs and `CMakeCache.txt` keep their original
+  bytes; each archived `CMakeCache.txt` has the `cmake_cache_sha256` recorded
+  in its `manifest.json`.
 - Client driver: `neo4j==4.4.6` passed through `MERGE_PYTHON_DEPS`.
 - HA chaos (`test/integration/test_ha_chaos.py`) is not a `ci/merge` suite; it
   was run with `python3 -m pytest test_ha_chaos.py -v -p no:cacheprovider`

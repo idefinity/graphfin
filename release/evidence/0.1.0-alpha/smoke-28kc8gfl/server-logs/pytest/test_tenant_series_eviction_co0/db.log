@@ -1,4 +1,4 @@
-[20261228 08:14:14.564041 0x0000ffffba5e6000 INFO  src/server/lgraph_server.cpp:201]
+[20261228 08:14:14.564041 0x0000ffffba5e6000 INFO  src/server/lgraph_server.cpp:201] 
 **********************************************************************
 *                 GraphFin Graph Database v4.5.2                     *
 *                                                                    *
@@ -70,7 +70,7 @@ Server is configured with the following parameters:
 [20261228 08:14:14.594720 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 (EMPTY GRAPH)
 
-[20261228 08:14:14.594747 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.594747 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Standalone Call [dbms.ha.clusterInfo]
 
@@ -126,12 +126,12 @@ Produce Results
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.599611 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.599626 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.599626 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -196,7 +196,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.600692 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.600699 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -207,7 +207,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.600717 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.600724 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.600724 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
@@ -279,12 +279,12 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.601947 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.601955 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.601955 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -349,7 +349,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.602359 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.602364 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -360,7 +360,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.602372 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.602377 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.602377 0x0000ffffad7e8ee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
@@ -432,12 +432,12 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.603413 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.603420 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.603420 0x0000ffffb31eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -502,7 +502,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.603860 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.603865 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -513,7 +513,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.603875 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.603880 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.603880 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
@@ -585,12 +585,12 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.605063 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.605070 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.605070 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -655,7 +655,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.605520 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.605526 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -666,7 +666,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.605535 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.605540 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.605540 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
@@ -735,7 +735,7 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 [20261228 08:14:14.605900 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 (EMPTY GRAPH)
 
-[20261228 08:14:14.605905 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.605905 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Standalone Call [dbms.graph.deleteGraph]
 
@@ -798,7 +798,7 @@ Produce Results
 [20261228 08:14:14.606651 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 (EMPTY GRAPH)
 
-[20261228 08:14:14.606656 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.606656 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Standalone Call [dbms.graph.createGraph]
 
@@ -867,7 +867,7 @@ Produce Results
 [20261228 08:14:14.607853 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 (EMPTY GRAPH)
 
-[20261228 08:14:14.607857 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.607857 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Standalone Call [db.createVertexLabel]
 
@@ -926,7 +926,7 @@ Produce Results
 [20261228 08:14:14.608128 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 (EMPTY GRAPH)
 
-[20261228 08:14:14.608132 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.608132 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Standalone Call [db.createEdgeLabel]
 
@@ -989,7 +989,7 @@ Produce Results
 Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
 (EMPTY GRAPH)
 
-[20261228 08:14:14.611244 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.611244 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [field]
         Gql In Query Call [db.createSeriesField]
@@ -1062,7 +1062,7 @@ Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
 Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
 (EMPTY GRAPH)
 
-[20261228 08:14:14.612001 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.612001 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [field]
         Gql In Query Call [db.createEdgeSeriesField]
@@ -1134,14 +1134,14 @@ Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
                       ],
                     ),
                   ),
-
+       
 [20261228 08:14:14.612633 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] a:Issuer (CREATED)
 N[1] b:Issuer (CREATED)
 Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
 Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.612639 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.612639 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Create [a,b]
 
@@ -1201,7 +1201,7 @@ Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
                                   (
                                     tuple<0> = id,
                                     tuple<1> = VInt(
-
+                     
 [20261228 08:14:14.613363 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.613366 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] a:Issuer (MATCHED)
@@ -1211,7 +1211,7 @@ Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
 Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
 
-[20261228 08:14:14.613374 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.613374 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Gql Create [@ANON_R0]
         Cartesian Product
@@ -1286,13 +1286,13 @@ Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
                             PathChain(
                               head = Node(
                                 filler = ElementFiller(
-
+                     
 [20261228 08:14:14.614311 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.614319 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.614319 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [written]
         Gql In Query Call [series.append]
@@ -1360,13 +1360,13 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                             PathChain(
                               head = Node(
                                 filler = ElementFiller(
-
+                     
 [20261228 08:14:14.614787 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.614794 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.614794 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [written]
         Gql In Query Call [series.append]
@@ -1434,13 +1434,13 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                             PathChain(
                               head = Node(
                                 filler = ElementFiller(
-
+                     
 [20261228 08:14:14.615174 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.615180 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.615180 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [written]
         Gql In Query Call [series.append]
@@ -1508,7 +1508,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                             PathChain(
                               head = Node(
                                 filler = ElementFiller(
-
+                     
 [20261228 08:14:14.615557 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.615561 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -1520,7 +1520,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.615568 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.615573 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.615573 0x0000ffffb23eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [written]
         Gql In Query Call [series.append]
@@ -1596,12 +1596,12 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.615969 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.615975 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.615975 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -1666,7 +1666,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.616327 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.616331 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -1677,7 +1677,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.616338 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.616343 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.616343 0x0000ffffb63ecee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
@@ -1749,12 +1749,12 @@ Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
                             val = 1704153602000000,
                           ),
                         ],
-
+             
 [20261228 08:14:14.617341 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] n:Issuer (MATCHED)
 Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
 
-[20261228 08:14:14.617346 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.617346 0x0000ffffb3dedee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [points]
         Node Index Seek [n]  IN []
@@ -1819,7 +1819,7 @@ Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
                     ),
                   ],
                 ),
-
+          
 [20261228 08:14:14.617691 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
 [20261228 08:14:14.617695 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
 N[0] @ANON_N0: (MATCHED)
@@ -1830,7 +1830,7 @@ Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
 Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
 
 [20261228 08:14:14.617708 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
-[20261228 08:14:14.617713 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect:
+[20261228 08:14:14.617713 0x0000ffffb13eeee0 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
 Produce Results
     Project [p]
         Expand(All) [@ANON_N0 --> @ANON_N1 ]
