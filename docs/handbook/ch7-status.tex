@@ -37,6 +37,13 @@ targeted gtest & \statusok\ 2/2 + 5/5 & 公共头文件与五-case 定向选择\
 没有推送、打 tag、开 PR 或合并。
 \end{cbox}
 
+\begin{cbox}[开发分支补充验证]
+在 \cmd{main} 之后，开发分支提交 \cmd{96369ed1} 新增了 \cmd{series.as\_of}、
+无竞态的 HA 哨兵测试初始化以及发布文档同步。该提交在干净工作树上的门禁结果为
+unit 125/125、smoke 4/4、clients 17/17、ha 2/2、HA chaos 11/11（零失败、零跳过），
+证据归档在 \file{release/evidence/0.1.0-alpha/}。这是开发验证结果，不是发布批准。
+\end{cbox}
+
 \section{未接门禁的集成测试}
 
 同一批二进制上还跑了十套原先不在正式门禁里的测试。九套通过，一套在修复脚手架后通过。

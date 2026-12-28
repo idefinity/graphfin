@@ -64,12 +64,35 @@ acknowledgement) and MERGE-08 (ingest during snapshot; interrupted snapshot or
 backup) criteria in [the test matrix](docs/testing/post-merge.md). The tenth
 suite, HA chaos, required a test setup fix.
 
+### Development branch: `series.as_of` and HA setup fix
+
+The development branch at commit `96369ed10fd0510c9acf9b56626075a3dcff5697`
+adds `series.as_of`, the race-free HA sentinel setup and this documentation
+reconciliation. Clean-tree gates ran there with the same
+`graphfin-compile-arm64:tools` image (`QA_SKIP_IMAGE_PIN=1`) and are archived
+in [release/evidence/0.1.0-alpha](release/evidence/0.1.0-alpha/README.md):
+
+| Suite | Passed | Scope |
+| --- | --- | --- |
+| `unit` | 125/125 | `merge-unit` filter including the new `AsOf` tests |
+| `smoke` | 4/4 | Finance and telemetry fixtures |
+| `clients` | 17/17 | Includes `test_as_of_vertex_and_edge_wire`, `neo4j==4.4.6` |
+| `ha` | 2/2 | Three-node series reconciliation after leader loss |
+| `ha-chaos` | 11/11 | `test_ha_chaos.py` with the race-free sentinel setup |
+
+All four merge gates and the HA chaos run recorded zero failures and zero
+skips, and every manifest records `source.commit=96369ed1…` with
+`source.dirty={}`. `TestQuery.TestCypherSuite` and `TestQuery.TestGqlSuite`
+also passed on the same binaries. These results are evidence for the
+development changes, not release approval; the remaining requirements below
+are unchanged.
+
 ### Remaining release requirements
 
 | Area | Status and required work |
 | --- | --- |
 | Crash atomicity and snapshot recovery (MERGE-07/08) | Local evidence covers graph-only recovery and quiescent multi-graph restore. Mixed graph/series commit-boundary crash injection, ingest during snapshot, and interrupted snapshot/backup qualification remain open. |
-| HA chaos (MERGE-09/10) | The suite passed 4/11 on `main` and 11/11 only with an unmerged test setup fix. Merge the fix and rerun the suite on the resulting commit. |
+| HA chaos (MERGE-09/10) | The sentinel setup fix is included in this branch and `test_ha_chaos.py` passed 11/11 at `96369ed1` (archived evidence). Rerun on the final release candidate; network partitions, in-flight writes and extended soak remain open. |
 | Access control (MERGE-13) | Graph-level ACL checks passed 8/8. Complete the series-specific permission denial matrix. |
 | Sanitizers (MERGE-16) | Full ASan, UBSan and TSan runs are outstanding. |
 | Performance and soak | Set numeric performance budgets. Only a two-minute soak was recorded; the 24-hour and 72-hour runs have yet to start. |
