@@ -420,6 +420,8 @@ struct BuiltinFunction {
                                          const std::vector<ArithExprNode> &args);
     static cypher::FieldData SeriesAt(RTContext *ctx, const Record &record,
                                       const std::vector<ArithExprNode> &args);
+    static cypher::FieldData SeriesAsOf(RTContext *ctx, const Record &record,
+                                        const std::vector<ArithExprNode> &args);
     static cypher::FieldData SeriesLatest(RTContext *ctx, const Record &record,
                                           const std::vector<ArithExprNode> &args);
     static cypher::FieldData SeriesEarliest(RTContext *ctx, const Record &record,
@@ -684,6 +686,8 @@ struct ArithOpNode {
         ae_registered_funcs.emplace("series_range", BuiltinFunction::SeriesRange);
         ae_registered_funcs.emplace("series.at", BuiltinFunction::SeriesAt);
         ae_registered_funcs.emplace("series_at", BuiltinFunction::SeriesAt);
+        ae_registered_funcs.emplace("series.as_of", BuiltinFunction::SeriesAsOf);
+        ae_registered_funcs.emplace("series_as_of", BuiltinFunction::SeriesAsOf);
         ae_registered_funcs.emplace("series.latest", BuiltinFunction::SeriesLatest);
         ae_registered_funcs.emplace("series_latest", BuiltinFunction::SeriesLatest);
         ae_registered_funcs.emplace("series.earliest", BuiltinFunction::SeriesEarliest);

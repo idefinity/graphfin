@@ -1098,6 +1098,11 @@ class Transaction {
     bool GetVertexSeriesLatest(VertexId id, const std::string& field, series::Point* point);
     bool GetVertexSeriesEarliest(VertexId id, const std::string& field, series::Point* point);
 
+    /** Newest point of a vertex's series at or before t (epoch microseconds).
+     *  `point` has no values if no such point exists. */
+    bool GetVertexSeriesAsOf(VertexId id, const std::string& field, int64_t t,
+                             series::Point* point);
+
     /** Drops every point of a vertex's series field. */
     bool ClearVertexSeries(VertexId id, const std::string& field);
 
@@ -1152,6 +1157,12 @@ class Transaction {
                             size_t* count);
     bool GetEdgeSeriesLatest(const EdgeUid& uid, const std::string& field, series::Point* point);
     bool GetEdgeSeriesEarliest(const EdgeUid& uid, const std::string& field, series::Point* point);
+
+    /** Newest point of an edge's series at or before t (epoch microseconds).
+     *  `point` has no values if no such point exists. */
+    bool GetEdgeSeriesAsOf(const EdgeUid& uid, const std::string& field, int64_t t,
+                           series::Point* point);
+
     bool ClearEdgeSeries(const EdgeUid& uid, const std::string& field);
     bool ProbeEdgeSeries(const EdgeUid& uid, const std::string& field,
                          series::SeriesSummary* summary);

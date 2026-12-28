@@ -17,6 +17,25 @@ MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_range(p, 'prices', dateti
 
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_at(p, 'prices', datetime('2024-01-02 00:00:00')) AS point;
 
+# As-of reads include the bound and keep the selected point's timestamp.
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 12:00:00')) AS point;
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59')) AS point;
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59'), 'close') AS price;
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-03 00:00:00')) AS point;
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 12:00:00'), 'close') AS price;
+
+# The same bound in microseconds, selecting an INT64 measure.
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', 1704196800000000, 'volume') AS volume;
+
+# Vanessa's close stays null until the January 3 point.
+MATCH (p:Person {name:'Vanessa Redgrave'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 23:59:59.999999'), 'close') AS price;
+
+MATCH (p:Person {name:'Vanessa Redgrave'}) RETURN series_as_of(p, 'prices', datetime('2024-01-03 00:00:00'), 'close') AS price;
+
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_latest(p, 'prices') AS point, series_earliest(p, 'prices') AS first_point;
 
 MATCH (p:Person {name:'Vanessa Redgrave'}) RETURN series_at(p, 'prices', datetime('2024-01-02 00:00:00')) AS point;
@@ -31,6 +50,12 @@ MATCH (p:Person {name:'Roy Redgrave'}) RETURN series_min(p, 'prices', 'volume') 
 
 -- error
 MATCH (p:Person {name:'Roy Redgrave'}) RETURN series_sum(p, 'prices', 'volume') AS sum;
+
+-- error
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 00:00:00'), 'nope') AS m;
+
+-- error
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59'), 'nope') AS m;
 
 -- error
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;

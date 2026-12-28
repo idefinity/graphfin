@@ -35,7 +35,7 @@ This is a conceptual product illustration, not a deployed-cluster diagram.
 | Area | Implemented | Qualification / remaining work |
 | --- | --- | --- |
 | Property graph | Labeled nodes/edges, graph queries, indexes and ordinary properties inherited from TuGraph | Existing API limitations still apply |
-| Native series | Vertex/edge fields; typed measures; append (single-point and batched), update, CAS, clear, exact-point/range/endpoint reads and aggregates | One mutable observation per timestamp; no built-in revision history |
+| Native series | Vertex/edge fields; typed measures; append (single-point and batched), update, CAS, clear; exact-point, as-of (`series.as_of`), range and endpoint reads; aggregates | One mutable observation per timestamp; no built-in revision history |
 | Transactions | Series buckets live in the graph's LMDB transaction | Cross-graph transactions and a global multi-graph snapshot are not promised |
 | Multi-graph resource control | Lazy graph open, eviction, cap/admission and lifecycle metrics | Active operations pin resources; graph-count limits are not complete process-RAM limits |
 | Replication | Existing three-node HA machinery and parent-branch chaos harness | Series schema/values must pass merged-binary failover and reconciliation tests; choose one write-replication path |
@@ -84,9 +84,12 @@ All three use the same generic series and graph APIs. The database provides
 the relationships and observations. Applications provide entity resolution,
 feeds, domain models, and statistical or causal analysis.
 
-Historical questions such as “what was known at the time?” require future
-revision and graph-temporal semantics. A timestamped series and an ordinary edge
-do not by themselves prevent look-ahead bias or encode historical ownership.
+For a point-in-time read, `series.as_of` selects the newest observation with
+`ts <= t`. `series.latest` returns the current value and ignores historical
+cutoffs, which can introduce look-ahead bias. Corrections can overwrite past
+observations, and ordinary edges alone do not encode historical ownership.
+Answering “what was known at the time?” still requires revision history and
+knowledge-time graph selection, both future work.
 
 ## Data contracts
 
