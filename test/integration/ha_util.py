@@ -277,13 +277,16 @@ class HAHandle(object):
         if os.path.isdir(self.work_dir):
             shutil.rmtree(self.work_dir, ignore_errors=True)
 
-    def rpc(self, node_id=0, retries=30):
+    def rpc(self, node_id=0, retries=30, deadline=None):
         """Return a live, freshly-created client for a node.
 
         The python binding keeps process-global connection state, so a client
         cached across a node restart (or across a different node) can silently
         point at a dead socket. Always create a new client and validate it with
         a local `RETURN 1` (no master contact).
+
+        `deadline` is an optional `time.monotonic()` timestamp: no connection
+        attempt or sleep starts after it expires.
         """
         import liblgraph_client_python
         if node_id in self._frozen:
@@ -291,6 +294,8 @@ class HAHandle(object):
         host = "127.0.0.1:%d" % self.rpc_ports[node_id]
         last = None
         for _ in range(retries):
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             try:
                 c = liblgraph_client_python.client(
                     host, DEFAULT_USER, DEFAULT_PASSWORD)
@@ -300,7 +305,13 @@ class HAHandle(object):
                 last = "client created but not usable"
             except Exception as exc:
                 last = exc
-            time.sleep(1)
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                time.sleep(min(1.0, left))
+            else:
+                time.sleep(1)
         raise RuntimeError(
             "could not connect to node %d RPC at %s: %s"
             % (node_id, host, last))
@@ -345,28 +356,49 @@ def live_client(handle, prefer=None, retries=1):
 
 
 def cypher_on_leader(handle, script, graph="default", timeout=15,
-                     leader_timeout=90.0):
+                     leader_timeout=90.0, deadline=None):
     """Run a Cypher statement, retrying against live nodes. Returns (ok, result).
 
     Write requests sent to a follower are answered with a redirect by the
     server instead of being forwarded, so attempts rotate across all three
     nodes rather than pinning the first live one. Clients are logged out after
     each attempt to avoid leaking server sessions across long retry loops.
+
+    The whole retry loop is bounded by `deadline` (a `time.monotonic()`
+    timestamp) when supplied, otherwise by `leader_timeout`. The remaining
+    budget is re-checked before every attempt and every sleep, it is passed to
+    the RPC connection retry loop, and the per-call Cypher timeout is capped by
+    it. A result observed after the deadline is rejected rather than returned.
     """
-    deadline = time.time() + leader_timeout
+    if deadline is None:
+        deadline = time.monotonic() + leader_timeout
     last = None
     attempt = 0
-    while time.time() < deadline:
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
         order = [(attempt + i) % 3 for i in range(3)]
         for i in order:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
             c = None
             try:
-                c = handle.rpc(i, retries=2)
+                c = handle.rpc(i, retries=2, deadline=deadline)
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
+            left = deadline - time.monotonic()
+            if left <= 0:
+                try:
+                    c.logout()
+                except Exception:  # noqa: BLE001
+                    pass
+                break
             try:
-                ok, result = c.callCypher(script, graph, timeout=timeout)
+                ok, result = c.callCypher(
+                    script, graph, timeout=max(0.5, min(timeout, left)))
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
@@ -375,6 +407,8 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
                     c.logout()
                 except Exception:  # noqa: BLE001
                     pass
+            if time.monotonic() >= deadline:
+                return False, "deadline exceeded"
             if ok or "already" in str(result).lower():
                 return ok, result
             if "Not a leader" in str(result) or "no leader" in str(result).lower():
@@ -382,7 +416,10 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
                 continue
             return ok, result
         attempt += 1
-        time.sleep(1)
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        time.sleep(min(1.0, left))
     return False, last
 
 
@@ -494,17 +531,17 @@ def setup_sentinel(cluster, timeout=20.0):
     Person vertices; raises RuntimeError if the deadline expires first.
     """
     budget = max(60.0, timeout)
-    deadline = time.time() + budget
+    deadline = time.monotonic() + budget
 
     def remaining():
-        return deadline - time.time()
+        return deadline - time.monotonic()
 
     def run(stmt, graph=SENTINEL_GRAPH):
         left = remaining()
         if left <= 0:
             return False, "setup deadline exceeded"
         return cypher_on_leader(cluster, stmt, graph=graph, timeout=min(timeout, left),
-                                  leader_timeout=left)
+                                  leader_timeout=left, deadline=deadline)
 
     def column(result, *names):
         """Read named fields, positional rows, or a plain list of values."""
