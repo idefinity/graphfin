@@ -4,7 +4,8 @@ on:
   pull_request:
     branches:
       - main
-  # Compilation runs only for release tags or an explicit manual dispatch.
+  # Pull requests run the official merge gates; release tags and manual
+  # dispatches run the full upstream suite.
   push:
     tags:
       - "v*"
@@ -26,7 +27,6 @@ env:
 jobs:
   # ---------------------------------------------------------------------------
   # Fast checks — PR, release tag or manual dispatch (~1–2 min): lint + site.
-  # No C++ Docker build on PR (disabled: tugraph compile image, 30-40m cold).
   # ---------------------------------------------------------------------------
   lint:
     runs-on: ubuntu-latest
@@ -60,10 +60,11 @@ jobs:
         run: npm test
 
   # ---------------------------------------------------------------------------
-  # Release-only: full ~70-minute suite (coverage + asan + full it)
+  # C++ Docker jobs. On pull_request they run the official merge gates
+  # (CI_MODE=pr); for v* tags and manual dispatch they run the full legacy
+  # TuGraph suite (CI_MODE=full).
   # ---------------------------------------------------------------------------
   ut_no_asan:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -91,6 +92,7 @@ jobs:
           build-args: |
             BUILD_TYPE=no_asan
             TEST_TYPE=ut
+            CI_MODE=${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           cache-from: type=gha,scope=full-no-asan
           cache-to: type=gha,scope=full-no-asan,mode=max
           secrets: |
@@ -100,7 +102,6 @@ jobs:
         run: df -h
 
   ut_asan:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -128,6 +129,7 @@ jobs:
           build-args: |
             BUILD_TYPE=asan
             TEST_TYPE=ut
+            CI_MODE=${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           cache-from: type=gha,scope=full-asan
           cache-to: type=gha,scope=full-asan,mode=max
           secrets: |
@@ -137,7 +139,6 @@ jobs:
         run: df -h
 
   it:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -165,6 +166,7 @@ jobs:
           build-args: |
             BUILD_TYPE=no_asan
             TEST_TYPE=it
+            CI_MODE=${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           cache-from: type=gha,scope=full-it
           cache-to: type=gha,scope=full-it,mode=max
           secrets: |

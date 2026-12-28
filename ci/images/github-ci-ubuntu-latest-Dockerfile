@@ -3,14 +3,23 @@ FROM tugraph/tugraph-compile-centos7:latest
 
 ARG BUILD_TYPE
 ARG TEST_TYPE
+ARG CI_MODE=full
 RUN echo "The value of BUILD_TYPE is: ${BUILD_TYPE}"
 RUN echo "The value of TEST_TYPE is: ${TEST_TYPE}"
+RUN echo "The value of CI_MODE is: ${CI_MODE}"
 
 RUN mkdir -p /root/tugraph-db/
 ENV WORKSPACE=/root/tugraph-db/
 COPY . /root/tugraph-db/
 WORKDIR /root/tugraph-db/
 
+# Pull requests run the official merge gates, whose clients gate needs the
+# pinned Neo4j driver. Tags/manual dispatches keep the legacy full suite.
+RUN if [ "${CI_MODE}" = "pr" ]; then \
+      python3 -m pip install --no-cache-dir --target /opt/graphfin-neo4j \
+        -r /root/tugraph-db/ci/merge/requirements-clients.txt; \
+    fi
+
 RUN --mount=type=secret,id=CODECOV_TOKEN,required=false \
     export CODECOV_TOKEN=$(cat /run/secrets/CODECOV_TOKEN 2>/dev/null || true) && \
-    bash /root/tugraph-db/ci/github_ci.sh ${BUILD_TYPE} ${TEST_TYPE}
+    bash /root/tugraph-db/ci/github_ci.sh ${BUILD_TYPE} ${TEST_TYPE} OFF ${CI_MODE}
