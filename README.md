@@ -151,7 +151,7 @@ The [qualification record](RELEASE.md#qualification-record) draws on chapter 7 o
 
 All four gates recorded **zero failures and zero skips**. Two targeted GoogleTest runs also passed (**2/2 + 5/5**). The evidence bundle for that commit was stored locally under `/tmp` and is **not archived in this repository**.
 
-The development branch at `7aebd07b` adds `series.as_of`, the race-free HA sentinel test setup, and updated release documentation. Clean-tree gates at that commit (archived in [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)) passed on both arm64 and x86_64: unit **126/126**, smoke **4/4**, clients **17/17**, HA **2/2**, HA chaos **11/11**, and the 8 HA deadline unit tests, with zero failures and zero skips. These are development results, not release approval.
+The development branch at `7aebd07b` adds `series.as_of`, the race-free HA sentinel test setup, and updated release documentation. Clean-tree gates at that commit (archived in [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)) passed on both arm64 and x86_64: unit **126/126**, smoke **4/4**, clients **17/17**, HA **2/2**, HA chaos **11/11**, and the 10 HA deadline unit tests, with zero failures and zero skips. These are development results, not release approval.
 
 [Before release](RELEASE.md#remaining-release-requirements):
 

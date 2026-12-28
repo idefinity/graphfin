@@ -81,7 +81,7 @@ arm64 (`graphfin-compile-arm64:tools`, `QA_SKIP_IMAGE_PIN=1`) and x86_64
 | `clients` | 17/17 | Includes `test_as_of_vertex_and_edge_wire`, `neo4j==4.4.6` |
 | `ha` | 2/2 | Three-node series reconciliation after leader loss |
 | `ha-chaos` | 11/11 | `test_ha_chaos.py` with the race-free sentinel setup |
-| deadline unit test | 8/8 | `test/integration/test_ha_util_deadline.py` |
+| deadline unit test | 10/10 | `test/integration/test_ha_util_deadline.py` |
 
 All gates and extra suites recorded zero failures and zero skips, and every
 manifest records `source.commit=7aebd07b…` with `source.dirty={}`.

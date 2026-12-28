@@ -27,7 +27,7 @@ All gates recorded **zero failures and zero skipped tests**.
 | `clients` (`neo4j==4.4.6`) | **17/17** | **17/17** |
 | `ha` | **2/2** | **2/2** |
 | `ha-chaos` (`test_ha_chaos.py`) | **11/11** | **11/11** |
-| `test_ha_util_deadline.py` | **8/8** | **8/8** |
+| `test_ha_util_deadline.py` | **10/10** | **10/10** |
 | `AsOf` gtests + `TestCypherSuite` + `TestGqlSuite` | **7/7** | **7/7** |
 
 ## Environments

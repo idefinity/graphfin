@@ -151,7 +151,7 @@ RETURN series.as_of(s, 'readings', datetime('2024-01-02 00:00:00')) AS reading;
 
 四组测试均为**零失败、零跳过**。另有两组定向 GoogleTest 用例全部通过（**2/2 + 5/5**）。该提交的验证证据包当时保存在本机 `/tmp` 下，**未在仓库中归档**。
 
-开发分支 `7aebd07b` 新增了 `series.as_of`、无竞态的 HA 哨兵测试初始化以及发布文档同步。该提交在干净工作树上的门禁结果已在 arm64 和 x86_64 两个平台通过并归档到 [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)：单元测试 **126/126**、冒烟测试 **4/4**、客户端测试 **17/17**、HA 测试 **2/2**、HA 混沌测试 **11/11**，以及 8 个 HA 截止时间单元测试，均为零失败、零跳过。这些是开发验证结果，不是发布批准。
+开发分支 `7aebd07b` 新增了 `series.as_of`、无竞态的 HA 哨兵测试初始化以及发布文档同步。该提交在干净工作树上的门禁结果已在 arm64 和 x86_64 两个平台通过并归档到 [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)：单元测试 **126/126**、冒烟测试 **4/4**、客户端测试 **17/17**、HA 测试 **2/2**、HA 混沌测试 **11/11**，以及 10 个 HA 截止时间单元测试，均为零失败、零跳过。这些是开发验证结果，不是发布批准。
 
 [发布前仍需完成](RELEASE.md#remaining-release-requirements)：
 
