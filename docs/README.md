@@ -12,6 +12,7 @@ Start with [the English README](../README.md) or [中文说明](../README_CN.md)
 | --- | --- |
 | Understand what is implemented | [Product and capability boundaries](product.md) |
 | Build and run a local instance | [Developer quick start](getting-started.md) |
+| Query the docs as an AI-agent knowledge graph | [Knowledge graph](knowledge-graph.md) |
 | Use series through clients | [Series client contracts](architecture/09-series-client-contracts.md) |
 | Understand the combined architecture | [Architecture index](architecture/README.md) |
 | Operate and troubleshoot GraphFin | Administrator handbook in Chinese: [PDF](handbook/main.pdf) · [LaTeX source](handbook/main.tex) |
