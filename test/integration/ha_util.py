@@ -277,13 +277,18 @@ class HAHandle(object):
         if os.path.isdir(self.work_dir):
             shutil.rmtree(self.work_dir, ignore_errors=True)
 
-    def rpc(self, node_id=0, retries=30):
+    def rpc(self, node_id=0, retries=30, deadline=None):
         """Return a live, freshly-created client for a node.
 
         The python binding keeps process-global connection state, so a client
         cached across a node restart (or across a different node) can silently
         point at a dead socket. Always create a new client and validate it with
         a local `RETURN 1` (no master contact).
+
+        `deadline` is an optional `time.monotonic()` timestamp: no connection
+        attempt or sleep starts after it expires, and while the client is
+        built and validated the native brpc transport timeout is lowered to
+        the remaining budget (then restored before returning).
         """
         import liblgraph_client_python
         if node_id in self._frozen:
@@ -291,16 +296,56 @@ class HAHandle(object):
         host = "127.0.0.1:%d" % self.rpc_ports[node_id]
         last = None
         for _ in range(retries):
+            left = None
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+            before = _get_rpc_timeout_ms()
+            c = None
+            ok = False
             try:
+                if deadline is not None:
+                    _set_rpc_timeout_ms(int(left * 1000))
                 c = liblgraph_client_python.client(
                     host, DEFAULT_USER, DEFAULT_PASSWORD)
-                ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=5)
+                validate_timeout = 5.0
+                if deadline is not None:
+                    # Recompute after construction: the login and channel setup
+                    # may already have consumed most of the budget.
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise RuntimeError("deadline exceeded during client construction")
+                    _set_rpc_timeout_ms(int(left * 1000))
+                    validate_timeout = max(0.001, min(5.0, left))
+                ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=validate_timeout)
                 if ok:
                     return c
                 last = "client created but not usable"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 last = exc
-            time.sleep(1)
+            finally:
+                if c is not None and not ok:
+                    # Recompute before cleanup: construction or validation may
+                    # have consumed the budget, so logout must not fall back to
+                    # the pre-construction timeout.
+                    if deadline is not None:
+                        left = deadline - time.monotonic()
+                        _set_rpc_timeout_ms(int(max(0.001, left) * 1000))
+                    try:
+                        c.logout()
+                    except Exception:  # noqa: BLE001
+                        pass
+                    c = None
+                if before is not None:
+                    _set_rpc_timeout_ms(before)
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                time.sleep(min(1.0, left))
+            else:
+                time.sleep(1)
         raise RuntimeError(
             "could not connect to node %d RPC at %s: %s"
             % (node_id, host, last))
@@ -310,6 +355,35 @@ class HAHandle(object):
 
 
 # Public helpers -------------------------------------------------------------
+
+def _get_rpc_timeout_ms():
+    """Current native RPC transport timeout in ms, or None if unsupported."""
+    try:
+        import liblgraph_client_python
+    except ImportError:
+        return None
+    getter = getattr(liblgraph_client_python, "get_rpc_timeout_ms", None)
+    if getter is None:
+        return None
+    return getter()
+
+
+def _set_rpc_timeout_ms(milliseconds):
+    """Lower the native RPC transport timeout when the binding exposes it.
+
+    The C++ RpcSingleClient defaults to a one-hour brpc timeout. New bindings
+    provide set_rpc_timeout_ms(); older ones are left at the default.
+    Returns the previous timeout in ms, or None when unsupported.
+    """
+    try:
+        import liblgraph_client_python
+    except ImportError:
+        return None
+    setter = getattr(liblgraph_client_python, "set_rpc_timeout_ms", None)
+    if setter is None:
+        return None
+    return setter(int(max(1, milliseconds)))
+
 
 def cypher_all(nodes, script, graph="default", timeout=10):
     """Run a Cypher statement on every node. Returns list of (node_id, result)."""
@@ -345,36 +419,62 @@ def live_client(handle, prefer=None, retries=1):
 
 
 def cypher_on_leader(handle, script, graph="default", timeout=15,
-                     leader_timeout=90.0):
+                     leader_timeout=90.0, deadline=None):
     """Run a Cypher statement, retrying against live nodes. Returns (ok, result).
 
     Write requests sent to a follower are answered with a redirect by the
     server instead of being forwarded, so attempts rotate across all three
     nodes rather than pinning the first live one. Clients are logged out after
     each attempt to avoid leaking server sessions across long retry loops.
+
+    The whole retry loop is bounded by `deadline` (a `time.monotonic()`
+    timestamp) when supplied, otherwise by `leader_timeout`. The remaining
+    budget is re-checked before every attempt and every sleep, it is passed to
+    the RPC connection retry loop, and the per-call Cypher timeout is capped by
+    it. A result observed after the deadline is rejected rather than returned.
     """
-    deadline = time.time() + leader_timeout
+    if deadline is None:
+        deadline = time.monotonic() + leader_timeout
     last = None
     attempt = 0
-    while time.time() < deadline:
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
         order = [(attempt + i) % 3 for i in range(3)]
         for i in order:
-            c = None
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
             try:
-                c = handle.rpc(i, retries=2)
+                c = handle.rpc(i, retries=2, deadline=deadline)
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
+            previous = _get_rpc_timeout_ms()
             try:
-                ok, result = c.callCypher(script, graph, timeout=timeout)
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                _set_rpc_timeout_ms(int(left * 1000))
+                ok, result = c.callCypher(
+                    script, graph, timeout=max(0.001, min(timeout, left)))
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
             finally:
+                # Bound the cleanup RPCs by the remaining budget too; an
+                # expired attempt gets a 1 ms transport timeout.
+                left = deadline - time.monotonic()
+                _set_rpc_timeout_ms(int(max(0.001, left) * 1000))
                 try:
                     c.logout()
                 except Exception:  # noqa: BLE001
                     pass
+                if previous is not None:
+                    _set_rpc_timeout_ms(previous)
+            if time.monotonic() >= deadline:
+                return False, "deadline exceeded"
             if ok or "already" in str(result).lower():
                 return ok, result
             if "Not a leader" in str(result) or "no leader" in str(result).lower():
@@ -382,7 +482,10 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
                 continue
             return ok, result
         attempt += 1
-        time.sleep(1)
+        left = deadline - time.monotonic()
+        if left <= 0:
+            break
+        time.sleep(min(1.0, left))
     return False, last
 
 
@@ -481,25 +584,124 @@ SENTINEL_DATA = (
     "(c:Person {name: 'Carol'})"
 )
 SENTINEL_CHECK = "MATCH (n:Person) RETURN count(n) AS cnt"
+# Minimum overall budget for setup_sentinel(), even if the caller's per-RPC
+# timeout is smaller. Tests may lower it to exercise the deadline quickly.
+SENTINEL_SETUP_MIN_SECONDS = 60.0
 
 
 def setup_sentinel(cluster, timeout=20.0):
     """Idempotently create the sentinel graph, its labels and initial data.
 
-    Failures from a previous run (graph/label already exists) are ignored, so
-    the fixture can be module-scoped and re-run safely.
+    Every statement goes through cypher_on_leader, and each stage is bounded by
+    one overall deadline passed down to the helper. createGraph replicates
+    asynchronously, so the graph is polled until it is visible before any
+    schema statement runs, and the seed statement runs only after an observed
+    zero count. Returns only when the graph holds exactly SENTINEL_VERTICES
+    Person vertices; raises RuntimeError if the deadline expires first.
     """
-    leader_id, client = wait_for_leader(cluster, timeout=timeout)
-    statements = [("default", SENTINEL_CREATE)]
-    statements += [("sentinel", stmt) for stmt in SENTINEL_SCHEMA]
-    statements.append(("sentinel", SENTINEL_DATA))
-    for graph, stmt in statements:
+    budget = max(SENTINEL_SETUP_MIN_SECONDS, timeout)
+    deadline = time.monotonic() + budget
+
+    def remaining():
+        return deadline - time.monotonic()
+
+    def pause():
+        left = remaining()
+        if left > 0:
+            time.sleep(min(1.0, left))
+
+    def run(stmt, graph=SENTINEL_GRAPH):
+        left = remaining()
+        if left <= 0:
+            return False, "setup deadline exceeded"
+        return cypher_on_leader(cluster, stmt, graph=graph, timeout=min(timeout, left),
+                                  leader_timeout=left, deadline=deadline)
+
+    def column(result, *names):
+        """Read named fields, positional rows, or a plain list of values."""
         try:
-            ok, result = client.callCypher(stmt, graph, timeout=timeout)
-            if not ok:
-                LOG.info("sentinel setup (ignored): %s -> %s", stmt, result)
-        except Exception as exc:  # noqa: BLE001
-            LOG.info("sentinel setup (ignored): %s -> %s", stmt, exc)
+            rows = json.loads(result)
+        except (ValueError, TypeError):
+            rows = result
+        if not isinstance(rows, list):
+            rows = [rows]
+        for row in rows:
+            if isinstance(row, dict):
+                for name in names:
+                    if name in row:
+                        yield row[name]
+                        break
+            elif isinstance(row, list):
+                if row:
+                    yield row[0]
+            else:
+                yield row
+
+    # createGraph is replicated asynchronously. Retry on any failure (not just
+    # "already exist"): a failed call may still have committed, so the
+    # visibility poll below is the authoritative success check.
+    LOG.info("sentinel setup: creating graph %r", SENTINEL_GRAPH)
+    result = None
+    while remaining() > 0:
+        ok, result = run(SENTINEL_CREATE, "default")
+        if ok or "already exist" in str(result).lower():
+            break
+        LOG.info("sentinel setup: createGraph attempt failed: %s", result)
+        pause()
+
+    LOG.info("sentinel setup: waiting for graph %r", SENTINEL_GRAPH)
+    while remaining() > 0:
+        ok, result = run("CALL dbms.graph.listGraphs()", "default")
+        if ok and SENTINEL_GRAPH in column(result, "graph_name", "name"):
+            break
+        pause()
+    else:
+        raise RuntimeError(
+            "graph %r not visible after %.0fs; last result: %r"
+            % (SENTINEL_GRAPH, budget, result))
+
+    # After a leader change, a schema write can still report "No such graph".
+    for stmt in SENTINEL_SCHEMA:
+        while remaining() > 0:
+            ok, result = run(stmt)
+            if ok or "already exist" in str(result).lower():
+                break
+            LOG.info("sentinel setup: retrying %s: %s", stmt, result)
+            pause()
+        else:
+            raise RuntimeError(
+                "graph %r: %s failed; last result: %r" % (SENTINEL_GRAPH, stmt, result))
+
+    # Seed only after an observed zero count so the fixture stays idempotent.
+    # If a seed attempt fails and the graph still looks empty after a few polls
+    # it is retried; a successful seed is never issued twice because the next
+    # poll sees SENTINEL_VERTICES.
+    seeded_ok = False
+    seed_attempted = False
+    zero_polls = 0
+    count = None
+    while remaining() > 0:
+        ok, result = run(SENTINEL_CHECK)
+        value = next(column(result, "cnt"), None) if ok else None
+        if str(value).isdecimal():
+            count = int(value)
+            if count == SENTINEL_VERTICES:
+                LOG.info("sentinel setup: graph %r ready, Person count=%d",
+                         SENTINEL_GRAPH, count)
+                return
+            if count == 0:
+                zero_polls += 1
+                if not seeded_ok and (not seed_attempted or zero_polls >= 5):
+                    ok, result = run(SENTINEL_DATA)
+                    seeded_ok = ok or "already exist" in str(result).lower()
+                    seed_attempted = True
+                    zero_polls = 0
+        LOG.info("sentinel setup: waiting for %d Person vertices, count=%s, last result: %s",
+                 SENTINEL_VERTICES, count, result)
+        pause()
+    raise RuntimeError(
+        "graph %r: expected %d Person vertices, observed count=%s, last result: %r"
+        % (SENTINEL_GRAPH, SENTINEL_VERTICES, count, result))
 
 
 LOG = logging.getLogger(__name__)

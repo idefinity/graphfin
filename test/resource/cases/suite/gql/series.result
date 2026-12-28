@@ -21,6 +21,33 @@ MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_range(p, 'prices', dateti
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_at(p, 'prices', datetime('2024-01-02 00:00:00')) AS point;
 [{"point":{"close":11.0,"ts":"2024-01-02 00:00:00","volume":200}}]
 
+# As-of reads include the bound and keep the selected point's timestamp.
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 12:00:00')) AS point;
+[{"point":{"close":11.0,"ts":"2024-01-02 00:00:00","volume":200}}]
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59')) AS point;
+[{"point":null}]
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59'), 'close') AS price;
+[{"price":null}]
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-03 00:00:00')) AS point;
+[{"point":{"close":12.0,"ts":"2024-01-03 00:00:00","volume":300}}]
+
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 12:00:00'), 'close') AS price;
+[{"price":11.0}]
+
+# The same bound in microseconds, selecting an INT64 measure.
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', 1704196800000000, 'volume') AS volume;
+[{"volume":200}]
+
+# Vanessa's close stays null until the January 3 point.
+MATCH (p:Person {name:'Vanessa Redgrave'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 23:59:59.999999'), 'close') AS price;
+[{"price":null}]
+
+MATCH (p:Person {name:'Vanessa Redgrave'}) RETURN series_as_of(p, 'prices', datetime('2024-01-03 00:00:00'), 'close') AS price;
+[{"price":12.0}]
+
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_latest(p, 'prices') AS point, series_earliest(p, 'prices') AS first_point;
 [{"first_point":{"close":10.0,"ts":"2024-01-01 00:00:00","volume":100},"point":{"close":12.0,"ts":"2024-01-03 00:00:00","volume":300}}]
 
@@ -41,6 +68,14 @@ MATCH (p:Person {name:'Roy Redgrave'}) RETURN series_min(p, 'prices', 'volume') 
 -- error
 MATCH (p:Person {name:'Roy Redgrave'}) RETURN series_sum(p, 'prices', 'volume') AS sum;
 [InputError] Series sum of measure [volume] overflows INT64; narrow the window or aggregate fewer points
+
+-- error
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2024-01-02 00:00:00'), 'nope') AS m;
+[InputError] Series field [prices] has no measure [nope]
+
+-- error
+MATCH (p:Person {name:'Rachel Kempson'}) RETURN series_as_of(p, 'prices', datetime('2023-12-31 23:59:59'), 'nope') AS m;
+[InputError] Series field [prices] has no measure [nope]
 
 -- error
 MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;

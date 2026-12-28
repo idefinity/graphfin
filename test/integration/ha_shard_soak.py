@@ -129,24 +129,26 @@ def main():
     base = os.environ.get("HA_WORK_DIR", "/tmp/ha_shards")
 
     shards = []
-    for i in range(n_shards):
-        h = HAHandle(os.path.join(base, "shard%d" % i))
-        LOG.info("shard %d: starting 3 nodes", i)
-        h.start(timeout=120.0)
-        lead, _ = wait_for_leader(h, timeout=120.0)
-        ha_util.setup_sentinel(h)
-        ensure_counter(h)
-        LOG.info("shard %d: up, leader=%s", i, lead)
-        shards.append(h)
-
-    counters = [counter_read(s) or 0 for s in shards]
-    LOG.info("initial counters: %s", counters)
-    kills = [0] * n_shards
-    failed = [0] * n_shards
-    last_log = time.time()
-    end = time.time() + duration_s
-
     try:
+        for i in range(n_shards):
+            h = HAHandle(os.path.join(base, "shard%d" % i))
+            # Register before start so a failure during startup or sentinel
+            # setup still stops every node that was already launched.
+            shards.append(h)
+            LOG.info("shard %d: starting 3 nodes", i)
+            h.start(timeout=120.0)
+            lead, _ = wait_for_leader(h, timeout=120.0)
+            ha_util.setup_sentinel(h)
+            ensure_counter(h)
+            LOG.info("shard %d: up, leader=%s", i, lead)
+
+        counters = [counter_read(s) or 0 for s in shards]
+        LOG.info("initial counters: %s", counters)
+        kills = [0] * n_shards
+        failed = [0] * n_shards
+        last_log = time.time()
+        end = time.time() + duration_s
+
         while time.time() < end:
             s = random.randrange(n_shards)
             n = random.randrange(3)

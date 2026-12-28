@@ -76,6 +76,10 @@ int64_t RpcClient::RpcSingleClient::Restore(const std::vector<lgraph::BackupLogE
 
 LGraphResponse RpcClient::RpcSingleClient::HandleRequest(LGraphRequest* req) {
     cntl->Reset();
+    // Apply the current transport timeout to every request, not only the one
+    // captured when the channel was created: callers (e.g. the HA test
+    // helpers) may lower FLAGS_timeout_ms to fit a deadline after construction.
+    cntl->set_timeout_ms(FLAGS_timeout_ms);
     cntl->request_attachment().append(FLAGS_attachment);
     req->set_client_version(server_version);
     req->set_token(token);
@@ -94,6 +98,9 @@ bool RpcClient::RpcSingleClient::HandleGraphQueryRequest(lgraph::GraphQueryType 
                                                      double timeout) {
     assert(res);
     cntl->Reset();
+    // Keep the per-request transport timeout in sync with FLAGS_timeout_ms so a
+    // deadline set after client construction still bounds this call.
+    cntl->set_timeout_ms(FLAGS_timeout_ms);
     cntl->request_attachment().append(FLAGS_attachment);
     LGraphRequest req;
     req.set_client_version(server_version);

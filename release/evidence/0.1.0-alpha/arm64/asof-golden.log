@@ -1,0 +1,30 @@
+Note: Google Test filter = TestSeriesStore.AsOf*:TestSeriesTransaction.AsOf*:TestQuery.TestCypherSuite:TestQuery.TestGqlSuite
+[==========] Running 7 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from TestQuery
+[ RUN      ] TestQuery.TestGqlSuite
+Failed to parse query by SLL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;Failed to parse query by LL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;[       OK ] TestQuery.TestGqlSuite (1373 ms)
+[ RUN      ] TestQuery.TestCypherSuite
+[       OK ] TestQuery.TestCypherSuite (1587 ms)
+[----------] 2 tests from TestQuery (2960 ms total)
+
+[----------] 4 tests from TestSeriesStore
+[ RUN      ] TestSeriesStore.AsOfReturnsFloorPointWithOneBucketDecode
+[       OK ] TestSeriesStore.AsOfReturnsFloorPointWithOneBucketDecode (2 ms)
+[ RUN      ] TestSeriesStore.AsOfHandlesPreEpochTimestamps
+[       OK ] TestSeriesStore.AsOfHandlesPreEpochTimestamps (0 ms)
+[ RUN      ] TestSeriesStore.AsOfRejectsKeyHeaderMismatchAndPartialMeasures
+[       OK ] TestSeriesStore.AsOfRejectsKeyHeaderMismatchAndPartialMeasures (0 ms)
+[ RUN      ] TestSeriesStore.AsOfRejectsCrossKindForgedKey
+[       OK ] TestSeriesStore.AsOfRejectsCrossKindForgedKey (0 ms)
+[----------] 4 tests from TestSeriesStore (5 ms total)
+
+[----------] 1 test from TestSeriesTransaction
+[ RUN      ] TestSeriesTransaction.AsOfReadsLatestPointAtOrBefore
+[       OK ] TestSeriesTransaction.AsOfReadsLatestPointAtOrBefore (2 ms)
+[----------] 1 test from TestSeriesTransaction (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 3 test suites ran. (2968 ms total)
+[  PASSED  ] 7 tests.
+GOLDEN4_RC=0

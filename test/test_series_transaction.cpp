@@ -520,6 +520,62 @@ void AddLinkLabel(LightningGraph& db) {
 
 }  // namespace
 
+TEST_F(TestSeriesTransaction, AsOfReadsLatestPointAtOrBefore) {
+    const std::string dir = IsolatedDir("./testdb_series_txn_asof");
+    AutoCleanDir cleaner(dir);
+    DBConfig conf;
+    conf.dir = dir;
+    LightningGraph db(conf);
+    AddCompanyLabel(db);
+    AddLinkLabel(db);
+
+    auto txn = db.CreateWriteTxn();
+    VertexId v0 = txn.AddVertex(std::string("Company"), std::vector<std::string>{"id"},
+                                std::vector<std::string>{"1"});
+    VertexId v1 = txn.AddVertex(std::string("Company"), std::vector<std::string>{"id"},
+                                std::vector<std::string>{"2"});
+    for (int i = 0; i < 6; ++i) {
+        ASSERT_TRUE(txn.SetVertexSeriesPoint(v0, "prices", i * kUsPerDay,
+                                             OnePoint(100.0 + i, 101.0 + i, 1000 + i)));
+    }
+    EdgeUid euid = txn.AddEdge(v0, v1, std::string("link"), std::vector<std::string>{},
+                               std::vector<std::string>{});
+    ASSERT_TRUE(txn.SetEdgeSeriesPoint(euid, "w", kUsPerDay, IntPoint(10)));
+    ASSERT_TRUE(txn.SetEdgeSeriesPoint(euid, "w", 3 * kUsPerDay, IntPoint(30)));
+    txn.Commit();
+
+    auto rtxn = db.CreateReadTxn();
+    series::Point point;
+    ASSERT_TRUE(rtxn.GetVertexSeriesAsOf(v0, "prices", -1, &point));
+    EXPECT_TRUE(point.values.empty());
+    auto expect_price = [&](int64_t t, int day) {
+        ASSERT_TRUE(rtxn.GetVertexSeriesAsOf(v0, "prices", t, &point));
+        EXPECT_EQ(point.ts, day * kUsPerDay);
+        ASSERT_EQ(point.values.size(), 3u);
+        EXPECT_DOUBLE_EQ(point.values[0].d, 100.0 + day);
+        EXPECT_DOUBLE_EQ(point.values[1].d, 101.0 + day);
+        EXPECT_EQ(point.values[2].i, 1000 + day);
+    };
+    expect_price(2 * kUsPerDay, 2);
+    expect_price(4 * kUsPerDay - 1, 3);
+    expect_price(6 * kUsPerDay, 5);
+
+    ASSERT_TRUE(rtxn.GetEdgeSeriesAsOf(euid, "w", 0, &point));
+    EXPECT_TRUE(point.values.empty());
+    ASSERT_TRUE(rtxn.GetEdgeSeriesAsOf(euid, "w", 2 * kUsPerDay, &point));
+    EXPECT_EQ(point.ts, kUsPerDay);
+    ASSERT_EQ(point.values.size(), 1u);
+    EXPECT_EQ(point.values[0].i, 10);
+    ASSERT_TRUE(rtxn.GetEdgeSeriesAsOf(euid, "w", 3 * kUsPerDay, &point));
+    EXPECT_EQ(point.ts, 3 * kUsPerDay);
+    ASSERT_EQ(point.values.size(), 1u);
+    EXPECT_EQ(point.values[0].i, 30);
+
+    UT_EXPECT_THROW_CODE(rtxn.GetVertexSeriesAsOf(v0, "id", 0, &point), InputError);
+    EXPECT_FALSE(rtxn.GetVertexSeriesAsOf(v0, "nope", 0, &point));
+    EXPECT_FALSE(rtxn.GetEdgeSeriesAsOf(euid, "nope", 0, &point));
+}
+
 TEST_F(TestSeriesTransaction, EdgeSeriesRoundTripCorrectAndClear) {
     const std::string dir = IsolatedDir("./testdb_series_txn_edge");
     AutoCleanDir cleaner(dir);

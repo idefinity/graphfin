@@ -1,0 +1,138 @@
+\chapter{高可用、备份与恢复}
+
+\section{三节点拓扑}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,transform shape]
+  \node[gfb] (c) at (5.0,5.4) {客户端};
+  \node[gfbg] (n0) at (1.6,2.8) {节点 0\\Leader};
+  \node[gfb] (n1) at (5.0,2.8) {节点 1\\Follower};
+  \node[gfb] (n2) at (8.4,2.8) {节点 2\\Follower};
+  \draw[gfedge] (c)--(n0); \draw[gfedge] (c)--(n1); \draw[gfedge] (c)--(n2);
+  \draw[ibmblue2,thick,<->] (n0)--(n1);
+  \draw[ibmblue2,thick,<->] (n1)--(n2);
+  \draw[ibmblue2,thick,<->] (n0)--(n2);
+  \node[note] at (5.0,1.7) {一个进程一个 Raft 实例，与图数量无关};
+  \node[note] at (5.0,1.1) {写请求复制到日志，各节点本地应用};
+  \node[gfbg] (q) at (5.0,0.25) {三节点形成多数派};
+\end{tikzpicture}
+\caption{三节点 HA 拓扑与复制关系}
+\label{fig:ha-topology}
+\end{figure}
+
+开启传统 HA 的最小配置见 \file{src/server/lgraph_ha.json}：
+\cmd{enable_ha=true}，\cmd{ha_conf} 写出所有节点的地址，
+\cmd{ha_bootstrap_role} 决定初始角色。
+Bolt HA 独立由 \cmd{bolt_port>0} 与 \cmd{bolt_raft_port>0} 触发。
+两套实现可同时启用，但互不共享状态。
+
+\begin{cbox}[管理员判断]
+排障时先问“写请求走的是哪套复制”：传统 HA 复制整个 \cmd{LGraphRequest}；
+Bolt HA 复制原始 Cypher 文本并在每个节点重新执行。两者的日志与快照机制完全不同。
+\end{cbox}
+
+\section{主节点故障与切换}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,transform shape]
+  \draw[thick,ibmgray] (0,3.2)--(12,3.2);
+  \foreach \x/\lab in {1/正常,4/主节点失联,7/重新选举,10/回归}{
+    \draw[ibmgray] (\x,3.05)--(\x,3.35);
+    \node[note,below] at (\x,2.8){\lab};
+  }
+  \node[gfbg] at (1,4.05) {写入被确认};
+  \node[gfb] at (4,4.05) {多数派仍在};
+  \node[gfb] at (7,4.05) {选出新主};
+  \node[gfb] at (10,4.05) {旧节点重入并追平};
+  \draw[gfedge] (1.6,3.7)--(3.4,3.7);
+  \draw[gfedge] (4.6,3.7)--(6.4,3.7);
+  \draw[gfedge] (7.6,3.7)--(9.4,3.7);
+  \node[note] at (6,1.85) {窄 HA 门禁验证：主节点丢失后序列在三个副本上逐值一致};
+  \node[note] at (6,1.25) {网络分区、写入进行中 kill、长时间浸泡尚未纳入正式门禁};
+\end{tikzpicture}
+\caption{主节点故障切换的时间线}
+\label{fig:failover-timeline}
+\end{figure}
+
+\begin{warnbox}[HA 声明的边界]
+当前正式 HA 门禁只有 2 个用例：主节点丢失后，两个领域 fixture 的顶点与边序列在副本间一致。
+更宽的 chaos 场景（节点重启、主节点 kill、双节点多数派、崩溃循环）曾在测试脚手架上确定性失败，
+根因是测试初始化竞态；修复只存在于本地未合并分支，见第~\ref{ch:status} 章。
+在获得合并后的证据之前，不要对外声称完整的失败恢复资格。
+\end{warnbox}
+
+\section{快照、备份与恢复}
+
+\subsection{选择机制}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9,transform shape,node distance=2.6cm]
+  \node[gfb] (q) at (0,2.6) {需要保护数据？};
+  \node[gfb] (on) at (4.0,4.0) {在线整服务器快照};
+  \node[gfb] (off) at (4.0,1.2) {离线完整备份};
+  \node[gfb] (inc) at (8.2,4.0) {增量请求日志};
+  \node[gfb] (raft) at (8.2,1.2) {Raft 日志快照};
+  \draw[gfedge] (q)--node[note,above]{可短暂停写}(on);
+  \draw[gfedge] (q)--node[note,below]{可停机窗口}(off);
+  \draw[gfedge] (on)--node[note,above]{追平后续写入}(inc);
+  \draw[gfedge] (off)--node[note,below]{副本追赶机制}(raft);
+  \node[note] at (8.2,3.35) {\cmd{dbms.takeSnapshot()}};
+  \node[note] at (8.2,0.55) {\cmd{lgraph_backup} / braft};
+\end{tikzpicture}
+\caption{备份机制选择流程}
+\label{fig:backup-decision}
+\end{figure}
+
+\subsection{业务快照}
+
+\begin{lstlisting}[language=sql,caption={触发在线业务快照}]
+CALL dbms.takeSnapshot();
+\end{lstlisting}
+
+行为要点：
+\begin{itemize}[leftmargin=1.2em]
+\item 服务启动时，若 \cmd{enable_backup_log} 打开且 \cmd{snapshot_dir} 下没有任何子目录，会自动做一次快照；
+\item 快照目录名由时间戳生成，冒号替换为点、空格替换为下划线；
+\item 成功后裁剪 binlog，并删除更旧的快照目录；
+\item 范围是\textbf{整服务器所有图}，按图顺序复制，耗时随图数量线性增长；
+\item 持有 Galaxy \cmd{reload_lock_} 的读锁：普通请求可继续，重载、配置更新与完整备份需要等待。
+\end{itemize}
+
+\subsection{离线完整备份}
+
+\begin{lstlisting}[language=bash,caption={离线备份与恢复路径}]
+lgraph_backup --src /var/lib/graphfin --dst /backup/graphfin-20261206 --compact
+\end{lstlisting}
+
+\cmd{lgraph_backup} 直接打开源目录并持有写锁，\textbf{阻塞所有读写}。
+它适合停机窗口或冷副本，不适合在线高峰。
+
+\begin{warnbox}[并发与中断尚未资格认证]
+快照过程中的并发写入、中断后恢复、以及“已发布旧版本 fixture”的升级路径，都还没有正式证据。
+恢复演练应在独立目录进行，不要直接覆盖生产数据目录。
+\end{warnbox}
+
+\subsection{恢复演练流程}
+
+\begin{lstlisting}[language=bash,caption={在独立目录验证恢复}]
+mkdir -p /tmp/graphfin-restore-test
+# 将快照或备份内容复制到独立目录，然后用新的数据目录启动
+./lgraph_server -c lgraph_standalone.json \
+  --directory /tmp/graphfin-restore-test --port 7171 --rpc_port 9191
+# 对比恢复后的顶点/边序列值与快照前记录
+\end{lstlisting}
+
+\begin{specbox}[恢复验收清单]
+\begin{enumerate}[leftmargin=1.2em]
+\item 图数量与名称一致；
+\item schema 与序列字段定义一致；
+\item 顶点与边上的序列逐值一致，包括更正过的点与空度量；
+\item 权限与用户配置符合预期；
+\item 服务重启后仍能重复读取相同结果。
+\end{enumerate}
+\end{specbox}
+
+\FloatBarrier

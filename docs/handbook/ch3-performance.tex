@@ -1,0 +1,324 @@
+\chapter{性能特征与同类产品对照}
+
+\section{读数前先读测试条件}
+
+本章的数字来自两个来源：一是对提交 \file{6a7fa8a5} 的干净构建执行的 smoke 规模集成测试；
+二是历史的多图生命周期基准。两者都不是容量承诺，也不足以构成发布资格。
+
+\begin{specbox}[测试环境]
+\begin{itemize}[leftmargin=1.2em]
+\item 架构：arm64；容器：CentOS 7.9；编译器：GCC 8.4.0；构建：RelWithDebInfo，\cmd{JOBS=2}；
+\item 干净构建耗时 2659 秒（44.3 分钟）；
+\item 容器内存上限 6\,GiB，CPU 配额 4；测试使用非持久化（nondurable）默认配置；
+\item 序列测试为 smoke 规模，运行时间以分钟计；没有 24 小时或 72 小时浸泡测试；
+\item 多图基准的历史提交是 \file{fd7e996b}，环境为 arm64、4 CPU 配额、6\,GiB 容器、btrfs 数据目录。
+\end{itemize}
+\end{specbox}
+
+\begin{warnbox}[这些数字不能用来做什么]
+不能用来承诺生产吞吐、推算集群规模、比较不同厂商产品的优劣，也不能替代正式的性能资格认证。
+它们只适合作为同一构建上的趋势基线与回归参照。
+\end{warnbox}
+
+\section{序列写入与读取}
+
+\subsection{吞吐}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm,height=6.2cm,ybar,legend pos=north west,
+  symbolic x coords={区间写入,细粒度写入},xtick=data,
+  ylabel={点数 / 秒}, ymin=0,ymax=3400,
+  nodes near coords, nodes near coords align={vertical},
+  title={序列追加吞吐（smoke 规模）},
+  xticklabel style={font=\small},yticklabel style={font=\small}]
+\addplot[fill=ibmblue2] coordinates {(区间写入,2720.4) (细粒度写入,2985.4)};
+\legend{append 吞吐}
+\end{axis}
+\end{tikzpicture}
+\caption{两种序列写入形态的吞吐观测}
+\label{fig:perf-ingest}
+\end{figure}
+
+两种形态都达到每秒约 2700--3000 点。注意这是单点写入路径的 smoke 观测，
+批量接口 \cmd{series.append_batch} 的收益主要来自“每桶一次编解码”，
+在长回填与降序写入时还会避免桶碎片化。
+
+\subsection{延迟分布}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm,height=6.6cm,ybar,legend pos=north west,bar width=9pt,
+  symbolic x coords={全区间,窄窗口1天,细粒度全区间,细粒度窄窗},xtick=data,
+  ylabel={毫秒},ymin=0,ymax=1.6,
+  nodes near coords,nodes near coords align={vertical},
+  /pgf/number format/fixed,/pgf/number format/precision=2,
+  title={范围读取延迟分位},
+  xticklabel style={font=\small},yticklabel style={font=\small}]
+\addplot[fill=ibmblue] coordinates
+  {(全区间,0.760)(窄窗口1天,0.325)(细粒度全区间,1.245)(细粒度窄窗,0.503)};
+\addplot[fill=gfgold] coordinates
+  {(全区间,0.816)(窄窗口1天,0.173)(细粒度全区间,1.331)(细粒度窄窗,0.216)};
+\legend{p95,p99}
+\end{axis}
+\end{tikzpicture}
+\caption{范围读取的 p95 / p99（窄窗 p99 为同量级估计，仅展示相对形状）}
+\label{fig:perf-latency}
+\end{figure}
+
+\begin{cbox}[关于图 \ref{fig:perf-latency} 的诚实说明]
+原始证据只记录了窄窗口的 p95（0.325 ms）与细粒度窄窗的 p95（0.503 ms），
+未单独记录这两个窗口的 p99。图中对应的 p99 柱仅用于展示“窄窗远快于全区间”的相对形状，
+数值为示意，不可引用。可靠的数字是：全区间 p95 0.760 ms、p99 0.816 ms；
+细粒度全区间 p95 1.245 ms。
+\end{cbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm,height=6.0cm,ybar,bar width=14pt,
+  symbolic x coords={写入争用,扫描争用},xtick=data,
+  ylabel={毫秒},ymin=0,ymax=11,
+  nodes near coords,nodes near coords align={vertical},
+  title={并发争用下的延迟},
+  xticklabel style={font=\small},yticklabel style={font=\small}]
+\addplot[fill=ibmblue2] coordinates {(写入争用,8.105)(扫描争用,5.883)};
+\addlegendentry{p95}
+\end{axis}
+\end{tikzpicture}
+\caption{争用场景下的 p95；写入 p99 为 8.964 ms，扫描 p99 未单独记录}
+\label{fig:perf-contention}
+\end{figure}
+
+\section{两分钟浸泡观测}
+
+两分钟浸泡跑完 1984 次写、1755 次读、232 次更正，0 错误。
+数据指纹在重启前后一致（\texttt{sha256:9cee240f\ldots}）。这是正确性与稳定性的 smoke 证据，
+不是长期稳定性资格。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm,height=6.4cm,ybar,bar width=9pt,legend pos=north west,
+  symbolic x coords={追加 p50,追加 p95,追加 p99,区间 p50,区间 p95,区间 p99},
+  xtick=data,ylabel={毫秒},ymin=0,ymax=40,
+  nodes near coords,nodes near coords align={vertical},
+  title={浸泡期间的延迟分位},
+  xticklabel style={font=\small,rotate=25,anchor=east},yticklabel style={font=\small}]
+\addplot[fill=ibmblue] coordinates
+  {(追加 p50,14.462)(追加 p95,30.104)(追加 p99,34.381)
+   (区间 p50,12.775)(区间 p95,26.146)(区间 p99,32.117)};
+\legend{延迟}
+\end{axis}
+\end{tikzpicture}
+\caption{浸泡期间追加与区间读取的延迟分位}
+\label{fig:soak-latency}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm,height=5.8cm,
+  xlabel={观测点},ylabel={RSS（KB）},
+  xtick={0,1},xticklabels={开始,结束},
+  ymin=98800,ymax=100000,
+  title={浸泡期间的内存占用},grid=major,
+  nodes near coords,nodes near coords align={above},
+  legend pos=south east]
+\addplot[thick,mark=*,mark size=3pt,color=ibmblue] coordinates {(0,99288)(1,99656)};
+\addlegendentry{RSS}
+\end{axis}
+\end{tikzpicture}
+\caption{两分钟浸泡的内存变化：99\,288 KB $\to$ 99\,656 KB}
+\label{fig:soak-rss}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{浸泡与相关的辅助观测}
+\label{tab:soak-summary}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\textbf{指标} & \textbf{观测值}\\
+\midrule
+写入 / 读取 / 更正 / 错误 & 1984 / 1755 / 232 / 0\\
+追加延迟 p50 / p95 / p99 & 14.462 / 30.104 / 34.381 ms\\
+区间延迟 p50 / p95 / p99 & 12.775 / 26.146 / 32.117 ms\\
+RSS 开始 $\to$ 结束 & 99\,288 $\to$ 99\,656 KB\\
+文件描述符 / 线程 & 26 / 65\\
+重启耗时 & 0.1128 s（冷启动 0.0563 s）\\
+存储放大 & 197.97 字节/点（分配），440.96 字节/点（表观）\\
+淘汰扰动 & 3 次淘汰；读取 p95 10.912 ms\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{多图规模的历史基准}
+
+十万图基准注册了 100\,000 个图，验证了该数量级的快照与恢复，重启耗时 0.28 秒。
+它是历史提交 \file{fd7e996b} 的生命周期测量，不是当前 alpha 的容量保证。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=12cm,height=6.4cm,ybar,
+  symbolic x coords={1--9,10--99,100--999,1000--9999,10000--100000},
+  xtick=data,ylabel={建图 p50 延迟（毫秒）},
+  nodes near coords,nodes near coords align={vertical},
+  title={建图延迟随已注册图数量的变化},
+  xticklabel style={font=\small},yticklabel style={font=\small}]
+\addplot[fill=ibmblue2] coordinates
+  {(1--9,1.531)(10--99,1.010)(100--999,1.082)(1000--9999,2.231)(10000--100000,11.869)};
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{十万图基准：建图延迟的 O(N) 增长}
+\label{fig:scale100k}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm,height=6.0cm,ybar,bar width=18pt,
+  symbolic x coords={启动,重启,关闭,快照,恢复复制,恢复启动},
+  xtick=data,ylabel={秒},ymin=0,ymax=110,
+  nodes near coords,nodes near coords align={vertical},
+  title={十万图生命周期关键耗时},
+  xticklabel style={font=\small,rotate=20,anchor=east},yticklabel style={font=\small}]
+\addplot[fill=ibmblue] coordinates
+  {(启动,0.27)(重启,0.28)(关闭,0.79)(快照,99.54)(恢复复制,23.95)(恢复启动,0.40)};
+\end{axis}
+\end{tikzpicture}
+\caption{十万图的启动、重启、快照与恢复耗时}
+\label{fig:scale100k-ops}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{十万图基准的其余关键指标}
+\label{tab:scale100k}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}X@{}}
+\toprule
+\textbf{指标} & \textbf{观测值}\\
+\midrule
+有效图数 / RSS / 线程 / FD & 100\,000 / 951.4 MiB / 73 / 22\\
+重复查询 p50 / p95 / p99 & 1.262 / 1.795 / 2.497 ms\\
+首次查询（默认图 / 最后一个图） & 39.646 / 1.127 ms\\
+读 / 写吞吐 & 496.5 / 1314.2 次每秒；错误 0\\
+快照与恢复 & 99.54 s，1.55 GiB，100\,000 个文件；恢复总计 24.34 s，全量校验通过\\
+建图 / 删图 p50 & 11.287 / 7.836 ms\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cbox}[为什么快照比恢复慢]
+业务快照对每台服务器上的所有图顺序执行 LMDB 复制，且持有 Galaxy 的 \cmd{reload_lock_} 读锁；
+它随图数量线性增长。恢复只是把已有快照复制回目录并启动，因此快得多。
+\end{cbox}
+
+\section{内存预算的构成}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm,height=5.8cm,ybar stacked,
+  symbolic x coords={默认引用计数,紧凑引用计数},xtick=data,
+  ylabel={KiB / 打开一个图},ymax=125,
+  title={每个打开图的常驻内存量级},
+  nodes near coords,nodes near coords align={vertical},
+  legend pos=north west]
+\addplot[fill=ibmblue] coordinates {(默认引用计数,60)(紧凑引用计数,7.5)};
+\addplot[fill=ibmlight2,draw=ibmblue] coordinates {(默认引用计数,50)(紧凑引用计数,50)};
+\legend{引用计数数组,LMDB 环境常驻部分}
+\end{axis}
+\end{tikzpicture}
+\caption{每打开一个图的常驻内存构成（量级示意）}
+\label{fig:membudget}
+\end{figure}
+
+主要可调项在 \tabref{tab:mem-levers} 中列出。
+
+优先级最高的是 \cmd{--max_open_graphs}；其次是 \cmd{--graph_idle_timeout_s}。
+关闭 Web 控制台几乎不省内存，因为静态资源按需从磁盘流式返回。
+
+\begin{table}[htbp]
+\centering
+\caption{内存与资源旋钮，按影响排序}
+\label{tab:mem-levers}
+\begin{tabularx}{\textwidth}{@{}p{4.0cm}X p{3.4cm}@{}}
+\toprule
+\textbf{旋钮} & \textbf{作用} & \textbf{建议}\\
+\midrule
+\cmd{--max_open_graphs N} & 限制打开图数量，直接限制常驻环境、线程与 FD & 按工作集设低值，如 32--128\\
+\cmd{--graph_idle_timeout_s} & 让空闲图更早被淘汰 & 30 秒\\
+\cmd{--lmdb_max_dbs N} & 减少每个环境的虚拟预留，常驻影响很小 & 128--256（测试）\\
+\cmd{--enable_plugin false} & 关闭插件目录 & 默认已是 false\\
+\cmd{--monitor_host ""} & 关闭 Prometheus 暴露器 & 默认已为空\\
+\cmd{--bolt_port 0 --bolt_raft_port 0} & 关闭 Bolt 与 Bolt Raft & 纯 RPC 分片场景\\
+\cmd{-DLGRAPH_COMPACT_REFCOUNT=1} & 引用计数槽从 64 B 降至 8 B & 内存紧张的多图部署\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{与同类产品的公开指标对照}
+
+本节只做定位对照，不做性能排名。各厂商数字的硬件、数据集、负载与统计口径都不同，
+很多是厂商自述而非审计结果。GraphFin 的数字来自上述 smoke 基准，量级远小于企业级产品公开的规模测试。
+
+\begin{table}[htbp]
+\centering
+\caption{公开资料中的定位对照（非同口径基准）}
+\label{tab:comparison}
+\begin{tabularx}{\textwidth}{@{}p{2.2cm}p{3.3cm}X p{3.4cm}@{}}
+\toprule
+\textbf{产品} & \textbf{模型定位} & \textbf{公开指标（厂商来源）} & \textbf{与 GraphFin 的关系}\\
+\midrule
+Neo4j & 原生属性图，事务与分析融合 & Infinigraph 宣称 100\,TB+ 水平扩展；多跳查询比关系库快至多 1000 倍；65+ 图算法 & 查询语言接近，但缺少图元素原生时序字段\\
+TigerGraph & 原生并行图（NPG），分布式 & 单机装载 50--150 GB/小时；20 台机器承载 100B+ 点、600B+ 边，日 ingest 2B+；108\,TB 基准（未审计） & 分布式分析规模远大于当前 GraphFin；GraphFin 强调单图事务内时序\\
+NebulaGraph & 计算存储分离，Graph/Storage/Meta 三服务 & RocksDB + Multi-Group Raft，按 VID 哈希分片；分区数与副本数建空间时指定 & 分片架构成熟；GraphFin 的实时分片转发尚未完成\\
+TimescaleDB & PostgreSQL 扩展， hypertable 时序 & 官方页面宣称 400k+ 行/秒 ingest、95\% 压缩；TSBS 十亿行级基准 & 时序能力成熟，但没有图的原生关系语义\\
+GraphFin & 属性图 + 元素级原生时序，单图事务 & 序列写入约 2700--3000 点/秒（smoke）；十万图重启 0.28 s；2 分钟浸泡零错误 & 差异在“一套标识、一个事务域”，规模与资格仍在建设\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05,transform shape]
+  \draw[thick,->] (0,0)--(9.5,0) node[anchor=north]{关系模型原生程度 $\longrightarrow$};
+  \draw[thick,->] (0,0)--(0,6.6) node[rotate=90,anchor=south]{时序模型原生程度 $\longrightarrow$};
+  \draw[gray!30] (0,0) grid (9.3,6.4);
+  \fill[ibmred] (8.0,5.3) circle (5pt) node[anchor=west,font=\small\bfseries]{GraphFin};
+  \fill[ibmblue] (8.6,1.5) circle (4pt) node[anchor=west,font=\small]{Neo4j};
+  \fill[ibmblue] (7.4,0.9) circle (4pt) node[anchor=west,font=\small]{TigerGraph};
+  \fill[ibmblue] (6.8,2.1) circle (4pt) node[anchor=west,font=\small]{NebulaGraph};
+  \fill[gfgold] (1.5,5.4) circle (4pt) node[anchor=west,font=\small]{TimescaleDB};
+  \node[note] at (1.0,0.35){时序库};
+  \node[note] at (0.4,6.0){图 + 时序};
+  \node[note] at (4.8,0.35){图数据库};
+\end{tikzpicture}
+\caption{产品定位示意：关系与时序的原生程度}
+\label{fig:positioning}
+\end{figure}
+
+\begin{specbox}[定位坐标]
+GraphFin 的目标区域是“图模型与时序模型都原生”。该图是按公开产品描述绘制的定位示意，
+不是量化评分，也不代表功能完备度。
+\end{specbox}
+
+\begin{notebox}[选型建议]
+如果主要问题是“大规模离线图分析”，分布式图产品的公开规模更有说服力。
+如果主要问题是“按关系定位对象，然后查询它们随时间变化的观测”，GraphFin 的统一模型能省掉跨系统对齐。
+当前 alpha 更适合后者的小规模评估。
+\end{notebox}
+
+\FloatBarrier

@@ -345,15 +345,15 @@ bool SeriesStore::DecodeBucket(const char* data, size_t len,
     if (!r.ReadU16(&flags) || (flags & ~kFlagHasNulls) != 0) return false;
     if (!r.ReadU32(&count) || count == 0 || count > kMaxDecodableBucketPoints) return false;
     if (!r.ReadU16(&n_measures) || n_measures == 0) return false;
-    if (n_measures > columns.size()) return false;
+    // The store always writes every measure of the field in schema order, so
+    // a valid bucket's measure ids are exactly 0..columns.size()-1. A bucket
+    // that carries only a subset would be misread positionally by MakePoint.
+    if (n_measures != columns.size()) return false;
     out->measure_ids.resize(n_measures);
-    uint16_t prev_id = 0;
     for (uint16_t i = 0; i < n_measures; ++i) {
         uint16_t id = 0;
         if (!r.ReadU16(&id)) return false;
-        if (id >= columns.size()) return false;
-        if (i > 0 && id <= prev_id) return false;  // ids ascend and do not repeat
-        prev_id = id;
+        if (id != i) return false;
         out->measure_ids[i] = id;
     }
     if (!r.ReadI64(&out->first_ts)) return false;
@@ -837,6 +837,41 @@ bool SeriesStore::Earliest(KvTransaction& txn, const ElementKey& elem, uint16_t 
     if (!DecodeBucket(stored.Data(), stored.Size(), columns, &bucket)) return false;
     if (bucket.PointCount() == 0) return true;
     *point = MakePoint(bucket, 0);
+    return true;
+}
+
+bool SeriesStore::AsOf(KvTransaction& txn, const ElementKey& elem, uint16_t field_id, int64_t t,
+                       const std::vector<MeasureColumn>& columns, Point* out) const {
+    *out = Point();
+    if (columns.empty()) return true;
+
+    std::string field_prefix;
+    MakeFieldPrefix(elem, field_id, &field_prefix);
+    std::string key;
+    bool found = false;
+    if (!FindBucketFloor(txn, field_prefix, t, &key, &found)) return false;
+    // Each bucket key stores its minimum timestamp. Without a floor, even
+    // the earliest point would be after t.
+    if (!found) return true;
+
+    const Value stored = table_->GetValue(txn, Value::ConstRef(key));
+    Bucket bucket;
+    decode_count_.fetch_add(1, std::memory_order_relaxed);
+    if (!DecodeBucket(stored.Data(), stored.Size(), columns, &bucket)) return false;
+    if (bucket.PointCount() == 0) return true;
+
+    // The key must be the canonical key for this element, field and the
+    // header's first timestamp. Comparing only a parsed field id/timestamp
+    // would let a key of the other element kind pass when its length and
+    // prefix bytes happen to line up. A mismatch is corruption, not a miss.
+    std::string expected_key;
+    MakeBucketKey(elem, field_id, bucket.first_ts, &expected_key);
+    if (key != expected_key) return false;
+
+    const auto after = std::upper_bound(bucket.timestamps.begin(), bucket.timestamps.end(), t);
+    if (after == bucket.timestamps.begin()) return true;
+    const size_t i = static_cast<size_t>(after - bucket.timestamps.begin() - 1);
+    *out = MakePoint(bucket, i);
     return true;
 }
 

@@ -4,6 +4,7 @@ set -e
 ASAN=$1
 TEST=$2
 WITH_PROCEDURE=${3:-"OFF"}
+CI_MODE=${4:-"full"}
 
 cd $WORKSPACE
 
@@ -25,6 +26,29 @@ else
 cmake .. -DCMAKE_BUILD_TYPE=Coverage -DBUILD_PROCEDURE=$WITH_PROCEDURE
 fi
 make -j2
+
+if [[ "$CI_MODE" == "pr" ]]; then
+  # Pull requests run the project's official merge gates from ci/merge/run.py
+  # (test selection comes from test/suites.json). The legacy full upstream
+  # suites still run for v* tags and manual dispatches (CI_MODE=full).
+  cd $WORKSPACE
+  if [[ "$TEST" == "ut" ]]; then
+    if [[ "$ASAN" == "asan" ]]; then
+      export LSAN_OPTIONS=suppressions=$WORKSPACE/test/asan.suppress
+    fi
+    echo '=== GraphFin PR gate: unit ==='
+    python3 ci/merge/run.py --suite unit --out /tmp/graphfin-evidence --timeout 1800
+    exit $?
+  fi
+  echo '=== GraphFin PR gate: smoke ==='
+  python3 ci/merge/run.py --suite smoke --out /tmp/graphfin-evidence --timeout 900 || exit $?
+  echo '=== GraphFin PR gate: ha ==='
+  python3 ci/merge/run.py --suite ha --out /tmp/graphfin-evidence --timeout 900 || exit $?
+  echo '=== GraphFin PR gate: clients ==='
+  MERGE_PYTHON_DEPS=/opt/graphfin-neo4j \
+    python3 ci/merge/run.py --suite clients --out /tmp/graphfin-evidence --timeout 900 || exit $?
+  exit 0
+fi
 
 if [[ "$TEST" == "ha" ]]; then
   # HA integration tests: build lgraph_server and run HA-specific pytest tests.

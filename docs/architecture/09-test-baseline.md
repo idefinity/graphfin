@@ -1,5 +1,9 @@
 # 09 — Test Baseline (Phase 0)
 
+> **Provenance:** This Phase 0 baseline covers commit `672e4b199` only. It provides
+> no qualification evidence for the `0.1.0-alpha` candidate at `6a7fa8a5`. See the
+> [current qualification record](../../RELEASE.md#qualification-record).
+
 Recorded from the pinned arm64 environment (`qa/local/images.lock`), commit
 `672e4b199`, build flags per `qa/local/images.lock` (`RelWithDebInfo`,
 `BUILD_PROCEDURE=OFF`, `WITH_TESTS=ON`).
