@@ -1426,9 +1426,11 @@ int ExecutionPlan::Execute(RTContext *ctx) {
     }
     ctx->result_ = std::make_unique<lgraph_api::Result>(lgraph_api::Result(header));
 
+#ifndef LGRAPH_EMBEDDED
     if (ctx->bolt_conn_) {
         NotifyBoltStreaming(ctx);
     }
+#endif
 
     try {
         OpBase::OpResult res;

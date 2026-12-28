@@ -1,0 +1,157 @@
+\chapter{产品概览}
+
+本章回答三个问题：GraphFin 为谁而做、它和“图数据库 + 时序库”的双系统方案有什么不同、
+以及当前版本能承诺到什么程度。
+
+\section{产品定位}
+
+GraphFin 把\textbf{关系}与\textbf{随时间变化的观测}放进同一个事务数据库。
+在投资研究、设备遥测、供应链依赖这类场景里，数据同时具备两种性质：
+实体彼此相连，附着在实体与关系上的数值又不断变化。
+
+传统做法把这两种性质拆到两个系统：图数据库回答“谁和谁相连”，时序数据库回答“什么时候发生了什么”。
+应用因此要自己对齐身份、协调读写、在两个模型之间搬数据。GraphFin 的做法是让顶点和边直接拥有原生时序字段，
+同一条 Cypher 查询先沿关系定位对象，再读取它们的历史。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05,transform shape]
+  \begin{scope}[shift={(0,0)}]
+    \node[gfb] (sup) at (0,2.6) {供应商};
+    \node[gfb] (co) at (3.0,2.6) {公司};
+    \node[gfb] (sec) at (6.0,2.6) {证券};
+    \node[gfb] (fund) at (3.0,4.0) {基金};
+    \draw[gfedge] (sup)--node[note,above]{SUPPLIES}(co);
+    \draw[gfedge] (co)--node[note,above]{ISSUES}(sec);
+    \draw[gfedge] (fund)--node[note,right]{HOLDS}(sec);
+    \node[note] at (3.0,4.8) {关系给出“去哪里找”};
+  \end{scope}
+  \draw[ibmgray,thick,dashed] (-0.6,1.5)--(6.6,1.5);
+  \begin{scope}[shift={(0,-0.4)}]
+    \foreach \x/\lab/\col in {0/fundamentals(t)/ibmblue2, 2.2/price(t)/ibmblue2, 4.4/position(t)/ibmblue2}
+    \draw[line width=1.3pt,\col] plot[domain=\x:\x+1.8,samples=30]
+      (\x+0.9*\x/4.4+0.45*\x, {0.1+0.16*sin(deg(6*(\x-\x)+3*\x))});
+    \node[note] at (1.0,0.45) {$fundamentals(t)$};
+    \node[note] at (3.2,0.45) {$price(t)$};
+    \node[note] at (5.4,0.45) {$position(t)$};
+    \node[note] at (3.0,-0.35) {时序给出“发生了什么”};
+  \end{scope}
+  \draw[ibmblue2,thick,{Stealth[length=7pt]}-] (4.2,1.9)--(4.2,1.3);
+  \node[note,anchor=west] at (4.4,1.65) {同一身份下的观测};
+\end{tikzpicture}
+\caption{产品概念：图负责定位，时序负责历史}
+\label{fig:concept}
+\end{figure}
+
+\begin{notebox}[一句话概括]
+关系告诉你\textbf{看哪里}，序列告诉你\textbf{发生了什么}。两者共用一套标识、一个事务边界和一种查询语言。
+\end{notebox}
+
+\section{核心特点}
+
+\subsection{一个身份}
+
+序列字段归属于具名图中的某个顶点或边。应用不需要为“找到这个对象的观测值”再维护第二套存储 ID。
+在 Cypher 里，序列是对象上的字段：\cmd{series.latest(s, 'readings')} 中的 \cmd{s} 就是图中的顶点。
+
+\subsection{一个事务域}
+
+每个具名图拥有独立的 LMDB 存储。普通图记录与原生序列桶共享该存储的事务边界：
+同一次查询中对图和序列的修改一起提交或一起回滚。
+跨图事务与全局多图一致快照\textbf{不在承诺范围内}。
+
+\subsection{图优先选择}
+
+查询可以先沿持有、供应、依赖等关系筛出对象，再读这些对象的时间窗。
+关系把问题收窄，序列再给出变化过程。这正是 “graph-first selection” 的含义。
+
+\subsection{原生存储与多点写入}
+
+观测值按时间戳排序，编码进桶（bucket）。支持单点追加、批量追加、按度量更新、按值比较交换（CAS）、清除，
+以及精确点、区间、端点、计数和聚合读取。一次 \cmd{series.append_batch} 最多写入 100\,000 个点，
+每个桶只编解码一次。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92,transform shape]
+  \node[gfb] (v) at (0,2.2) {顶点 / 边};
+  \node[gfb] (f) at (3.3,2.2) {序列字段};
+  \node[gfb] (b1) at (6.6,3.1) {桶 $t_0$};
+  \node[gfb] (b2) at (6.6,2.2) {桶 $t_1$};
+  \node[gfb] (b3) at (6.6,1.3) {桶 $t_2$};
+  \draw[gfedge] (v)--(f);
+  \draw[gfedge] (f)--(b1); \draw[gfedge] (f)--(b2); \draw[gfedge] (f)--(b3);
+  \node[note] at (1.65,2.55) {拥有};
+  \node[note] at (5.0,3.4) {按起始时间分片};
+  \draw[decorate,decoration={brace,amplitude=4pt},ibmgray] (5.6,0.85)--(5.6,3.55);
+  \node[note,anchor=west] at (7.5,2.2) {时间戳有序};
+  \node[note,anchor=west] at (7.5,1.75) {类型化度量};
+  \node[note,anchor=west] at (7.5,1.30) {空值合法};
+\end{tikzpicture}
+\caption{数据模型：序列字段挂在图元素上，内部按时间分桶}
+\label{fig:datamodel}
+\end{figure}
+
+\section{典型使用场景}
+
+\begin{description}[leftmargin=1.6em,style=nextline]
+\item[金融与投资研究] 将发行人、证券、基金、供应商、交易对手建成图；价格与基本面挂在顶点，
+  持仓与权重挂在 \cmd{HOLDS} 边。先沿关系找出风险敞口，再读这些持仓的历史变化。
+\item[设备遥测] 将机器、传感器、站点与上游依赖建成图；温度、吞吐、健康度挂在设备和关系上。
+  沿依赖链找到相关传感器，再取对应时间窗的读数。
+\item[依赖与供应链系统] 将服务、组件、供应链节点建成图；延迟、容量、交期与观测值一起存放，
+  用于定位单点故障和传播路径。
+\end{description}
+
+\begin{cbox}[应用边界]
+数据库提供关系和观测。实体解析、数据接入、领域模型与统计或因果分析由应用负责。
+\end{cbox}
+
+\section{能力边界（发布前必读）}
+
+\begin{table}[htbp]
+\centering
+\caption{能力矩阵：已实现与尚未资格认证的部分}
+\label{tab:capability}
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}X p{2.9cm}@{}}
+\toprule
+\textbf{能力} & \textbf{已实现} & \textbf{边界 / 待完成}\\
+\midrule
+属性图 & 顶点/边标签、普通属性、索引、继承的 Cypher 查询 & 继承上游的既有 API 限制\\
+原生序列 & 顶点/边字段、类型化度量、追加/批量/更新/CAS/清除、点查/截至某时刻读取（\cmd{series.as\_of}）/区间/端点/聚合 & 每个时间戳只有一个可变值，无修订历史\\
+事务 & 序列桶与图记录共享单图 LMDB 事务 & 不支持跨图事务与全局快照\\
+多图资源管理 & 目录注册、按需打开、有界准入、淘汰与生命周期指标 & 活跃操作会钉住资源；图数量上限不等于进程内存上限\\
+复制 & 三节点 HA 机制与 Chaos 脚手架 & 需按当前二进制完成 failover 与序列一致性资格\\
+分片 & 放置目录、图身份、路由决策、围栏与迁移状态组件 & 实时转发、迁移数据搬运、跨分片查询未完成\\
+客户端 & REST / RPC / Bolt 与 Python 示例 & 集合结果需 JSON 解码；大整数需精度安全处理\\
+运维 & 重启、备份、快照工具 & 资格范围取决于具体构建证据\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warnbox}[不要把“有代码”理解为“已认证”]
+本版本里若干能力已有实现和测试代码，但尚未进入正式门禁或尚未留下可归档证据。
+第~\ref{ch:status} 章逐项列出当前状态；评估时以该章为准。
+\end{warnbox}
+
+\section{与“双系统”方案的对照}
+
+\begin{table}[htbp]
+\centering
+\caption{统一模型与传统双系统的差异}
+\label{tab:dualstore}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}X X@{}}
+\toprule
+\textbf{维度} & \textbf{图库 + 时序库} & \textbf{GraphFin}\\
+\midrule
+标识对齐 & 应用维护两套 ID 映射 & 序列字段归属图元素，一套标识\\
+写入原子性 & 跨系统最终一致，需补偿 & 单图事务内同提交/回滚\\
+查询路径 & 先查一处 ID，再查另一处历史 & 一次 Cypher：沿关系定位并读历史\\
+运维面 & 两套备份、监控、升级窗口 & 一套存储与备份工具链\\
+应用复杂度 & 应用承担编排与对账 & 应用只处理领域语义\\
+代价 & 可选择各自最合适的产品 & 规模上限与高级时序能力受当前版本约束\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier

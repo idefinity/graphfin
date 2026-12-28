@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Financial OHLCV example: declare -> ingest -> query -> export.
 
-Same code path as demo/SeriesTelemetry; only the fixture differs (symbols
-instead of sensors, open/high/low/close/volume instead of temp/humidity).
+Like demo/SeriesTelemetry, this uses REST. Compare the latest daily bar
+with the last bar dated at or before an earlier cutoff using series.as_of.
 Start a server first, e.g.
   ./lgraph_server -c lgraph_standalone.json --directory ./demodb \
       --host 127.0.0.1 --port 7073 --rpc_port 9093
@@ -70,15 +70,17 @@ def ingest(rest, n_days=30):
 
 
 def query(rest):
-    n = rest.cypher("MATCH (c:Company {id:'ACME'}) "
-                    "RETURN series.count(c, 'prices') AS n")[0]["n"]
-    latest = rest.cypher("MATCH (c:Company {id:'ACME'}) "
-                         "RETURN series.latest(c, 'prices') AS p")[0]["p"]
-    if isinstance(latest, str):
-        latest = json.loads(latest)
-    mean_vol = rest.cypher("MATCH (c:Company {id:'ACME'}) "
-                           "RETURN series.mean(c, 'prices', 'volume') AS m")[0]["m"]
-    return n, latest, mean_vol
+    # Read both bars in one snapshot. Only as_of applies the historical cutoff.
+    cutoff = BASE_TS + 10 * DAY_US
+    row = rest.cypher(
+        "MATCH (c:Company {id:'ACME'}) RETURN series.count(c, 'prices') AS n, "
+        "series.latest(c, 'prices') AS latest, "
+        "series.mean(c, 'prices', 'volume') AS mean_volume, "
+        "series.as_of(c, 'prices', %d) AS as_of" % cutoff)[0]
+    for key in ("latest", "as_of"):
+        if isinstance(row[key], str):
+            row[key] = json.loads(row[key])
+    return row["n"], row["latest"], row["mean_volume"], row["as_of"]
 
 
 def export(rest, path):
@@ -103,10 +105,10 @@ def main():
     rest = Rest(args.host, args.port, args.user, args.password)
     declare(rest)
     ingest(rest)
-    n, latest, mean_vol = query(rest)
+    n, latest, mean_vol, as_of = query(rest)
     count = export(rest, args.out)
-    print("count=%s latest=%s mean_volume=%s exported=%d rows to %s"
-          % (n, latest, mean_vol, count, args.out))
+    print("count=%s latest=%s mean_volume=%s as_of=%s exported=%d rows to %s"
+          % (n, latest, mean_vol, as_of, count, args.out))
 
 
 if __name__ == "__main__":

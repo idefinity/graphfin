@@ -402,6 +402,172 @@ TEST_F(TestSeriesStore, RangeBoundsAreInclusiveAndClamped) {
     EXPECT_EQ(points[0].ts, -10 * kUsPerDay);
 }
 
+TEST_F(TestSeriesStore, AsOfReturnsFloorPointWithOneBucketDecode) {
+    SeriesSession session(dir_);
+    const ElementKey v = ElementKey::FromVertex(1);
+    const std::vector<MeasureColumn> cols = OhlcColumns();
+    Point point;
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, kMaxTs, cols, &point));
+    EXPECT_TRUE(point.values.empty());
+
+    BucketPolicy policy;
+    policy.max_points = 4;
+    for (int i = 0; i < 20; ++i) {
+        auto values = Point5(i);
+        if (i == 17) values[2] = N();
+        ASSERT_TRUE(session.series().Upsert(session.txn(), v, 0, i * kUsPerDay, values, cols,
+                                            policy));
+    }
+    session.Commit();
+    ASSERT_GT(session.series().Table()->GetKeyCount(session.txn()), 4u);
+
+    // Five points split into two and three, so buckets start on days 0, 2, 4, ...
+    const int64_t boundary = 4 * kUsPerDay;
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, boundary, cols, &point));
+    EXPECT_EQ(point.ts, boundary);
+    ASSERT_EQ(point.values.size(), cols.size());
+    EXPECT_DOUBLE_EQ(point.values[0].d, 4.0);
+    EXPECT_EQ(point.values[4].i, 4);
+
+    session.series().ResetDecodeCount();
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, boundary - 1, cols, &point));
+    EXPECT_EQ(session.series().DecodeCount(), 1u);
+    EXPECT_EQ(point.ts, 3 * kUsPerDay);
+    ASSERT_EQ(point.values.size(), cols.size());
+    EXPECT_DOUBLE_EQ(point.values[0].d, 3.0);
+    EXPECT_EQ(point.values[4].i, 3);
+
+    // A miss clears the previous result without decoding the first bucket.
+    session.series().ResetDecodeCount();
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, -1, cols, &point));
+    EXPECT_TRUE(point.values.empty());
+    EXPECT_EQ(session.series().DecodeCount(), 0u);
+
+    // Day 17 is inside the final bucket [16, 19] and has a null third measure.
+    const int64_t t = 17 * kUsPerDay + kUsPerDay / 2;
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, t, cols, &point));
+    EXPECT_EQ(point.ts, 17 * kUsPerDay);
+    ASSERT_EQ(point.values.size(), cols.size());
+    EXPECT_TRUE(point.values[2].is_null);
+    EXPECT_FALSE(point.values[0].is_null);
+    EXPECT_DOUBLE_EQ(point.values[0].d, 17.0);
+    EXPECT_DOUBLE_EQ(point.values[1].d, 18.0);
+    EXPECT_DOUBLE_EQ(point.values[3].d, 18.5);
+    EXPECT_FALSE(point.values[4].is_null);
+    EXPECT_EQ(point.values[4].i, 17);
+
+    Point latest;
+    ASSERT_TRUE(session.series().Latest(session.txn(), v, 0, cols, &latest));
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, kMaxTs, cols, &point));
+    EXPECT_EQ(point.ts, 19 * kUsPerDay);
+    EXPECT_EQ(point.ts, latest.ts);
+    ASSERT_EQ(point.values.size(), cols.size());
+    ASSERT_EQ(latest.values.size(), cols.size());
+    for (size_t i = 0; i < 4; ++i) {
+        EXPECT_DOUBLE_EQ(point.values[i].d, latest.values[i].d);
+    }
+    EXPECT_EQ(point.values[4].i, latest.values[4].i);
+}
+
+TEST_F(TestSeriesStore, AsOfHandlesPreEpochTimestamps) {
+    SeriesSession session(dir_);
+    const ElementKey v = ElementKey::FromVertex(1);
+    const std::vector<MeasureColumn> cols = OhlcColumns();
+    BucketPolicy policy;
+    policy.max_points = 2;
+    for (int i = -4; i <= -1; ++i) {
+        ASSERT_TRUE(session.series().Upsert(session.txn(), v, 0, i * kUsPerDay, Point5(i), cols,
+                                            policy));
+    }
+    session.Commit();
+
+    Point point;
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, -3 * kUsPerDay + kUsPerDay / 2, cols,
+                                       &point));
+    EXPECT_EQ(point.ts, -3 * kUsPerDay);
+    ASSERT_FALSE(point.values.empty());
+    EXPECT_DOUBLE_EQ(point.values[0].d, -3.0);
+    EXPECT_EQ(point.values[4].i, -3);
+
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, -2 * kUsPerDay, cols, &point));
+    EXPECT_EQ(point.ts, -2 * kUsPerDay);
+    EXPECT_DOUBLE_EQ(point.values[0].d, -2.0);
+
+    ASSERT_TRUE(session.series().AsOf(session.txn(), v, 0, -5 * kUsPerDay, cols, &point));
+    EXPECT_TRUE(point.values.empty());
+}
+
+TEST_F(TestSeriesStore, AsOfRejectsKeyHeaderMismatchAndPartialMeasures) {
+    const std::vector<MeasureColumn> cols = OhlcColumns();
+    SeriesSession session(dir_);
+    const ElementKey v = ElementKey::FromVertex(1);
+
+    // A bucket whose header says day 1 but whose key says day 0 is corruption;
+    // AsOf must fail rather than report a normal miss at day 0.
+    Bucket bucket;
+    bucket.first_ts = kUsPerDay;
+    bucket.measure_ids = {0, 1, 2, 3, 4};
+    bucket.timestamps = {kUsPerDay};
+    bucket.columns.assign(5, std::vector<MeasureValue>(1, D(1.0)));
+    std::string encoded;
+    ASSERT_TRUE(SeriesStore::EncodeBucket(bucket, cols, kDefaultPolicy, &encoded));
+    std::string key;
+    SeriesStore::MakeBucketKey(v, 0, 0, &key);
+    session.series().Table()->SetValue(session.txn(), Value::ConstRef(key),
+                                       Value::ConstRef(encoded), true);
+    session.Commit();
+    Point point;
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, 0, cols, &point));
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, kUsPerDay, cols, &point));
+
+    // A bucket carrying only a subset of the schema's measures is rejected by
+    // the decoder: MakePoint reads columns positionally.
+    Bucket partial;
+    partial.first_ts = 0;
+    partial.measure_ids = {0};
+    partial.timestamps = {0};
+    partial.columns.assign(1, std::vector<MeasureValue>(1, D(1.0)));
+    const std::vector<MeasureColumn> one_col(1, MeasureColumn{MeasureType::DOUBLE});
+    std::string partial_encoded;
+    ASSERT_TRUE(SeriesStore::EncodeBucket(partial, one_col, kDefaultPolicy, &partial_encoded));
+    Bucket decoded;
+    EXPECT_FALSE(
+        SeriesStore::DecodeBucket(partial_encoded.data(), partial_encoded.size(), cols, &decoded));
+}
+
+TEST_F(TestSeriesStore, AsOfRejectsCrossKindForgedKey) {
+    // A key whose length and trailing field id/timestamp parse as an edge key
+    // but whose leading bytes are a vertex field prefix must not be accepted
+    // for a vertex read: only the full canonical key is valid.
+    const std::vector<MeasureColumn> cols = OhlcColumns();
+    SeriesSession session(dir_);
+    const ElementKey v = ElementKey::FromVertex(1);
+
+    Bucket bucket;
+    bucket.first_ts = kUsPerDay;
+    bucket.measure_ids = {0, 1, 2, 3, 4};
+    bucket.timestamps = {kUsPerDay};
+    bucket.columns.assign(5, std::vector<MeasureValue>(1, D(1.0)));
+    std::string encoded;
+    ASSERT_TRUE(SeriesStore::EncodeBucket(bucket, cols, kDefaultPolicy, &encoded));
+
+    const ElementKey edge = ElementKey::FromEdge(lgraph_api::EdgeUid(1, 2, 3, 4, 5));
+    std::string forged;
+    SeriesStore::MakeBucketKey(edge, 0, kUsPerDay, &forged);
+    std::string vertex_prefix;
+    SeriesStore::MakeFieldPrefix(v, 0, &vertex_prefix);
+    ASSERT_LT(vertex_prefix.size(), forged.size());
+    forged.replace(0, vertex_prefix.size(), vertex_prefix);
+
+    session.series().Table()->SetValue(session.txn(), Value::ConstRef(forged),
+                                       Value::ConstRef(encoded), true);
+    session.Commit();
+
+    Point point;
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, kMaxTs, cols, &point));
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, kUsPerDay, cols, &point));
+}
+
 TEST_F(TestSeriesStore, NullMeasuresRoundTrip) {
     SeriesSession session(dir_);
     const ElementKey v = ElementKey::FromVertex(5);
@@ -604,10 +770,12 @@ TEST_F(TestSeriesStore, RejectsMalformedBuckets) {
         EXPECT_FALSE(session.series().Range(session.txn(), v, 0, kMinTs, kMaxTs, cols, &points));
         EXPECT_FALSE(session.series().Count(session.txn(), v, 0, kMinTs, kMaxTs, cols, &count));
         EXPECT_FALSE(session.series().Latest(session.txn(), v, 0, cols, &point));
+        EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, 0, cols, &point));
     };
     auto expect_rejected_by_value_reads = [&]() {
         EXPECT_FALSE(session.series().Range(session.txn(), v, 0, kMinTs, kMaxTs, cols, &points));
         EXPECT_FALSE(session.series().Latest(session.txn(), v, 0, cols, &point));
+        EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, 0, cols, &point));
     };
 
     // A value that is not a bucket at all.

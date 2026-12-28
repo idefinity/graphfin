@@ -1,0 +1,253 @@
+%!TEX program = xelatex
+% GraphFin Administrator Handbook — IBM-style product manual layout
+% Compile: xelatex -shell-escape main.tex  (or latexmk -xelatex main.tex)
+\documentclass[UTF8,fontset=mac,zihao=-4,openany,oneside]{ctexbook}
+
+\usepackage[a4paper,left=2.3cm,right=2.3cm,top=2.5cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,tabularx,makecell}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,calc,fit,shapes.geometric,matrix}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,statistics}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksopen]{hyperref}
+
+% ---------- palette: IBM-redbook-inspired, not an IBM publication ----------
+\definecolor{ibmblue}{HTML}{1F4E79}
+\definecolor{ibmblue2}{HTML}{2E74B5}
+\definecolor{ibmred}{HTML}{C00000}
+\definecolor{ibmgray}{HTML}{595959}
+\definecolor{ibmlight}{HTML}{DCE6F1}
+\definecolor{ibmlight2}{HTML}{EAF1F8}
+\definecolor{gfgreen}{HTML}{2E7D32}
+\definecolor{gfgold}{HTML}{B26B00}
+
+\pagecolor{white}
+\color{black}
+
+% ---------- boxes ----------
+\newtcolorbox{notebox}[1][提示]{
+  enhanced,breakable,colback=ibmlight2,colframe=ibmblue2,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{ibmblue},titlerule=0.4pt,
+  attach boxed title to top left={xshift=8pt,yshift=-2.2ex},
+  boxed title style={colback=white,boxrule=0pt,arc=0pt}}
+\newtcolorbox{cbox}[1][注意]{
+  enhanced,breakable,colback=orange!7,colframe=gfgold,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{gfgold},titlerule=0.4pt,
+  attach boxed title to top left={xshift=8pt,yshift=-2.2ex},
+  boxed title style={colback=white,boxrule=0pt,arc=0pt}}
+\newtcolorbox{warnbox}[1][警告]{
+  enhanced,breakable,colback=red!5,colframe=ibmred,
+  boxrule=0.7pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{ibmred},titlerule=0.4pt,
+  attach boxed title to top left={xshift=8pt,yshift=-2.2ex},
+  boxed title style={colback=white,boxrule=0pt,arc=0pt}}
+\newtcolorbox{specbox}[1][规格摘要]{
+  enhanced,breakable,colback=gray!5,colframe=ibmgray,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},fonttitle=\bfseries\color{ibmgray},titlerule=0.4pt,
+  attach boxed title to top left={xshift=8pt,yshift=-2.2ex},
+  boxed title style={colback=white,boxrule=0pt,arc=0pt}}
+
+% ---------- inline helpers ----------
+\newcommand{\cmd}[1]{\textcolor{ibmblue}{\texttt{\detokenize{#1}}}}
+\newcommand{\file}[1]{\textcolor{ibmgray}{\path{#1}}}
+\newcommand{\emx}[1]{\textit{#1}}
+\newcommand{\statusok}{\textcolor{gfgreen}{\textbf{通过}}}
+\newcommand{\statuswarn}{\textcolor{gfgold}{\textbf{有限}}}
+\newcommand{\statusno}{\textcolor{ibmred}{\textbf{未完成}}}
+\newcommand{\figref}[1]{图~\ref{#1}}
+\newcommand{\tabref}[1]{表~\ref{#1}}
+
+% ---------- listings ----------
+\lstdefinestyle{gfcode}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{ibmblue}\bfseries,
+  commentstyle=\color{ibmgray}\itshape,
+  stringstyle=\color{gfgreen},
+  numbers=left,numberstyle=\tiny\color{ibmgray},
+  stepnumber=1,numbersep=7pt,
+  frame=single,rulecolor=\color{ibmlight},
+  backgroundcolor=\color{gray!4},
+  breaklines=true,showstringspaces=false,
+  xleftmargin=6pt,xrightmargin=4pt,
+  moredelim=[is][\color{ibmred}]{<>}{</>}
+}
+\lstset{style=gfcode}
+
+% ---------- caption / toc ----------
+\captionsetup{font=small,labelfont=bf,labelsep=quad,format=hang, justification=centering}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+% ---------- header / footer ----------
+\setlength{\headheight}{14pt}
+\fancypagestyle{main}{
+  \fancyhf{}
+  \fancyhead[L]{\small\textcolor{ibmgray}{GraphFin 管理员手册 \quad | \quad GF00-0100-00}}
+  \fancyhead[R]{\small\nouppercase{\leftmark}}
+  \fancyfoot[L]{\small\textcolor{ibmgray}{0.1.0-alpha \quad 预发布}}
+  \fancyfoot[C]{\small\thepage}
+  \fancyfoot[R]{\small\textcolor{ibmgray}{December 2026}}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.2pt}
+}
+\pagestyle{main}
+
+% ---------- TikZ shared styles ----------
+\tikzset{
+  gfbox/.style={rounded corners=3pt,draw=ibmblue,fill=ibmlight2,
+                minimum width=2.6cm,minimum height=0.9cm,align=center,font=\small},
+  gfboxb/.style={gfbox,fill=ibmblue,text=white,draw=ibmblue!80!black},
+  gfboxr/.style={gfbox,fill=red!8,draw=ibmred,text=ibmred},
+  gfboxg/.style={gfbox,fill=green!8,draw=gfgreen,text=gfgreen},
+  gfb/.style={gfbox}, gfbg/.style={gfboxg}, gfbr/.style={gfboxr}, gfbb/.style={gfboxb},
+  gfnode/.style={circle,draw=ibmblue,fill=ibmblue,minimum size=5pt,inner sep=0pt},
+  gfedge/.style={draw=ibmblue2,thick,-{Stealth[length=6pt]}},
+  note/.style={font=\footnotesize\color{ibmgray}},
+}
+
+\begin{document}
+
+% =====================================================================
+% COVER
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\pagecolor{ibmblue}
+\color{white}
+\vspace*{0.4cm}
+\noindent\textbf{\large GRAPHFIN}\hfill\textbf{\large 产品手册系列}\\[0.25cm]
+\noindent\rule{\textwidth}{1.2pt}
+\vspace{1.0cm}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % graph layer
+  \foreach \p/\c in {(0,1.9)/ibmblue,(2.1,2.5)/ibmblue,(4.2,1.8)/ibmblue,(1.2,0.9)/ibmblue,(3.2,0.8)/ibmblue}
+    \node[circle,fill=white,draw=white,minimum size=0.28cm,inner sep=0pt] at \p {};
+  \draw[white,opacity=.45,line width=1.2pt]
+    (0,1.9)--(2.1,2.5)--(4.2,1.8)--(3.2,0.8)--(1.2,0.9)--(0,1.9)
+    (1.2,0.9)--(2.1,2.5) (3.2,0.8)--(2.1,2.5);
+  \foreach \p in {(0,1.9),(2.1,2.5),(4.2,1.8),(1.2,0.9),(3.2,0.8)}
+    \node[circle,fill=white,minimum size=0.16cm,inner sep=0pt] at \p {};
+  % time series ribbons
+  \foreach \y in {-0.15,-0.65,-1.15}
+    \draw[white,opacity=.70,line width=1.4pt] plot[domain=0:4.2,samples=40]
+      (\x,{\y+0.13*sin(deg(3*\x+\y*6))+0.05*sin(deg(9*\x))});
+  \foreach \x in {0,1.4,2.8,4.2}
+    \draw[white,opacity=.25] (\x,-1.45)--(\x,0.1);
+  \node[anchor=west,font=\footnotesize\bfseries] at (0,-1.85){GRAPH $+$ TIME SERIES};
+\end{tikzpicture}\\[0.5cm]
+{\Huge\bfseries 管理员手册}\\[0.45cm]
+{\LARGE Administrator Handbook}\\[0.55cm]
+{\large 图关系与时序观测的统一事务数据库}\\[0.2cm]
+{\large Relationships and time-series observations, in one database}
+\end{center}
+
+\vfill
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\textbf{产品版本} & GraphFin 0.1.0-alpha & \textbf{文档编号 GF00-0100-00}\\
+\textbf{引擎兼容基线} & TuGraph 4.5.2 & \textbf{第一版}\\
+\textbf{适用对象} & 系统管理员、运维工程师、评估架构师 & \textbf{2026 年 12 月}\\
+\end{tabularx}
+\vspace{0.6cm}
+\noindent\textbf{声明}\quad 本手册按 IBM 产品说明书的惯例编排版式，与 IBM 公司无隶属或授权关系。
+本文档描述的是预发布版本，所述性能数字均有明确测试环境约束，不构成容量承诺。
+\end{titlepage}
+\pagecolor{white}
+
+% =====================================================================
+% EDITION NOTICE
+% =====================================================================
+\frontmatter
+\pagenumbering{Roman}
+\thispagestyle{empty}
+\vspace*{0.6cm}
+{\Large\bfseries 版本说明}\\[0.35cm]
+\rule{\textwidth}{0.8pt}\\[0.35cm]
+
+本手册适用于 \textbf{GraphFin 0.1.0-alpha}。该版本处于预发布阶段，仅用于 qualified feature set 的评估，
+不建议直接承载生产关键业务。文中所有命令、配置与性能数据，均以源代码提交
+\file{6a7fa8a59f177875e62e9ad8e2c48228bcb77b44} 在 arm64 / CentOS 7.9 容器环境中的实测为依据，
+除非另有标注。
+
+\begin{specbox}[文档的适用范围]
+\begin{itemize}[leftmargin=1.2em]
+\item 说明产品特点、数据模型与运行机制；
+\item 给出可复现的典型性能观测值与同类产品的公开对标；
+\item 提供安装、配置、日常运维、备份恢复与高可用操作指引；
+\item 明确列出尚未完成的资格认证项，避免把评估结果误读为生产承诺。
+\end{itemize}
+\end{specbox}
+
+\vspace{0.4cm}
+{\large\bfseries 排版约定}\\[0.25cm]
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}X@{}}
+\toprule
+\textbf{记号} & \textbf{含义}\\
+\midrule
+\cmd{command} & 应原样输入的命令、参数或过程名\\
+\emx{variable} & 由使用者替换的变量\\
+\textbf{粗体} & 界面标签、配置项名称\\
+\texttt{等宽} & 文件名、路径、返回码、错误文本\\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.4cm}
+\begin{warnbox}[安全提示]
+示例中的开发凭据仅供本地评估。对外暴露服务前，必须配置独立的账号与访问策略。
+所有破坏性操作（删除图、清空序列、恢复覆盖）应先在独立目录或快照上验证。
+\end{warnbox}
+
+\vspace{0.4cm}
+\noindent\textbf{文档编号：}GF00-0100-00 \quad \textbf{版本：}第一版（2026 年 12 月）\\
+\noindent\textbf{版权：}Apache-2.0。GraphFin 衍生自 TuGraph，保留上游版权声明。
+
+\clearpage
+{\Large\bfseries 目录使用说明}\\[0.3cm]
+\rule{\textwidth}{0.8pt}\\[0.3cm]
+
+全书分两部分。第一部分（第 1--3 章）回答“这是什么、性能如何”；第二部分（第 4--7 章）
+回答“怎么装、怎么用、出问题怎么办”。附录给出过程清单、命令清单与对标来源。
+
+\begin{notebox}[给赶时间的管理员]
+如果只需要把服务跑起来，直接读 \figref{fig:deploy-single}、\tabref{tab:ports} 与第 4.2 节。
+如果要决定是否采用，请先读第 1.4 节的能力边界与第 7 章的资格状态。
+\end{notebox}
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+
+% =====================================================================
+\mainmatter
+\pagenumbering{arabic}
+
+\include{ch1-overview}
+\include{ch2-architecture}
+\include{ch3-performance}
+\include{ch4-operations}
+\include{ch5-ha-backup}
+\include{ch6-troubleshooting}
+\include{ch7-status}
+\include{appendices}
+
+\end{document}

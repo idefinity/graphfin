@@ -1748,6 +1748,18 @@ bool Transaction::GetVertexSeriesEarliest(VertexId id, const std::string& field,
                                    point);
 }
 
+bool Transaction::GetVertexSeriesAsOf(VertexId id, const std::string& field, int64_t t,
+                                      series::Point* point) {
+    VertexIterator it = GetVertexIterator(id);
+    if (!it.IsValid()) return false;
+    uint16_t field_id = 0;
+    std::vector<series::MeasureColumn> columns;
+    series::BucketPolicy policy;
+    if (!ResolveVertexSeries(it, field, &field_id, &columns, &policy)) return false;
+    return series_store_->AsOf(*txn_, series::ElementKey::FromVertex(id), field_id, t, columns,
+                               point);
+}
+
 bool Transaction::ClearVertexSeries(VertexId id, const std::string& field) {
     ThrowIfReadOnlyTxn();
     VertexIterator it = GetVertexIterator(id);
@@ -1907,6 +1919,16 @@ bool Transaction::GetEdgeSeriesEarliest(const EdgeUid& uid, const std::string& f
     if (!ResolveEdgeSeries(uid, field, &field_id, &columns, &policy)) return false;
     return series_store_->Earliest(*txn_, series::ElementKey::FromEdge(uid), field_id, columns,
                                    point);
+}
+
+bool Transaction::GetEdgeSeriesAsOf(const EdgeUid& uid, const std::string& field, int64_t t,
+                                    series::Point* point) {
+    uint16_t field_id = 0;
+    std::vector<series::MeasureColumn> columns;
+    series::BucketPolicy policy;
+    if (!ResolveEdgeSeries(uid, field, &field_id, &columns, &policy)) return false;
+    return series_store_->AsOf(*txn_, series::ElementKey::FromEdge(uid), field_id, t, columns,
+                               point);
 }
 
 bool Transaction::ClearEdgeSeries(const EdgeUid& uid, const std::string& field) {

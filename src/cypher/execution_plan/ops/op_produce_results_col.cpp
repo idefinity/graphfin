@@ -14,8 +14,10 @@
 
 #include "cypher/execution_plan/ops/op_produce_results_col.h"
 
+#ifndef LGRAPH_EMBEDDED
 #include "bolt/connection.h"
 #include "server/bolt_session.h"
+#endif
 
 namespace cypher {
 
@@ -25,6 +27,7 @@ OpBase::OpResult ProduceResultsCol::RealConsume(RTContext *ctx) {
             state_ = Consuming;
         }
         if (children.empty()) return OP_DEPLETED;
+#ifndef LGRAPH_EMBEDDED
         if (ctx->bolt_conn_) {
             if (ctx->bolt_conn_->has_closed()) {
                 LOG_INFO() << "The bolt connection is closed, cancel the op execution.";
@@ -135,7 +138,9 @@ OpBase::OpResult ProduceResultsCol::RealConsume(RTContext *ctx) {
                 }
             }
             return OP_OK;
-        } else {
+        }
+#endif
+        {
             auto child = children[0];
             auto res = child->Consume(ctx);
             if (res != OP_OK) return res;

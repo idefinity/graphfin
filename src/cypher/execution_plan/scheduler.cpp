@@ -39,8 +39,10 @@
 #include "cypher/rewriter/PushDownFilterAstRewriter.h"
 #include "cypher/execution_plan/clause_read_only_decider.h"
 
+#ifndef LGRAPH_EMBEDDED
 #include "bolt/connection.h"
 #include "server/bolt_session.h"
+#endif
 
 namespace cypher {
 
@@ -106,6 +108,7 @@ void Scheduler::EvalCypher(RTContext *ctx, const std::string &script, ElapsedTim
             ctx->result_->ResetHeader({{header, lgraph_api::LGraphType::STRING}});
             auto r = ctx->result_->MutableRecord();
             r->Insert(header, lgraph::FieldData(data));
+#ifndef LGRAPH_EMBEDDED
             if (ctx->bolt_conn_) {
                 auto session = (bolt::BoltSession *)ctx->bolt_conn_->GetContext();
                 ctx->result_->MarkPythonDriver(session->python_driver);
@@ -128,6 +131,7 @@ void Scheduler::EvalCypher(RTContext *ctx, const std::string &script, ElapsedTim
                 ps.AppendSuccess();
                 ctx->bolt_conn_->PostResponse(std::move(ps.MutableBuffer()));
             }
+#endif
             return;
         }
         LOG_DEBUG() << "Plan cache disabled.";
@@ -222,6 +226,7 @@ void Scheduler::EvalCypher2(RTContext *ctx, const std::string &script, ElapsedTi
             r->Insert(header, lgraph::FieldData(data));
             LOG_DEBUG() << "--- execution_plan_v2 dump ---";
             LOG_DEBUG() << ctx->result_->Dump(false);
+#ifndef LGRAPH_EMBEDDED
             if (ctx->bolt_conn_) {
                 auto session = (bolt::BoltSession *)ctx->bolt_conn_->GetContext();
                 ctx->result_->MarkPythonDriver(session->python_driver);
@@ -244,6 +249,7 @@ void Scheduler::EvalCypher2(RTContext *ctx, const std::string &script, ElapsedTi
                 ps.AppendSuccess();
                 ctx->bolt_conn_->PostResponse(std::move(ps.MutableBuffer()));
             }
+#endif
             return;
         }
     }

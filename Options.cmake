@@ -114,6 +114,11 @@ if (WITH_TESTS)
     message("Build with tests.")
 endif (WITH_TESTS)
 
+option(GRAPH_FIN_EMBEDDED "Build the GraphFin Embedded library without server, RPC, REST, Bolt or tools." OFF)
+if (GRAPH_FIN_EMBEDDED)
+    message("GraphFin Embedded build.")
+endif (GRAPH_FIN_EMBEDDED)
+
 option(LGRAPH_STATIC_RUNTIME "Link libstdc++/libgcc statically when the toolchain supports it." ON)
 option(LGRAPH_STATIC_RUNTIME_STRICT "Error instead of falling back to dynamic C++ runtime linkage." OFF)
 set(LGRAPH_OPENBLAS_ROOT "/opt/OpenBLAS" CACHE PATH

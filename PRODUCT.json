@@ -5,6 +5,6 @@
   "status": "alpha-release-preparation",
   "upstream": "TuGraph",
   "engine_compatibility_version": "4.5.2",
-  "repository": "https://github.com/ziangziangziang/graphfin",
+  "repository": "https://github.com/idefinity/graphfin",
   "identity_status": "confirmed"
 }

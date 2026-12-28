@@ -1,8 +1,11 @@
 # 09 — Series Client Contracts
 
 Wire shapes, value rules, error catalog, retry guidance, and parser support
-for time-series query results. Every claim below was verified against a live
-server (`lgraph_server` from `qa/local/run.sh build`) through real clients
+for time-series query results. Point reads include `series.at` for an exact
+timestamp and `series.as_of` for the last observation at or before a cutoff.
+
+The original wire contracts were verified against a live server
+(`lgraph_server` from `qa/local/run.sh build`) through real clients
 (REST over HTTP, Bolt via the `neo4j==4.4.6` driver package, and the bundled
 `TuGraphRestClient`); in-process golden values alone do not establish these.
 Cells were read with `series.at/range/latest/earliest`, summaries via
@@ -10,6 +13,9 @@ Cells were read with `series.at/range/latest/earliest`, summaries via
 
 Verification environment: arm64 CentOS 7 container, `timeseries` branch,
 default configuration.
+
+The REST test `test_timeseries.py::test_as_of_vertex_and_edge_wire` covers
+`series.as_of` on both vertices and edges.
 
 ---
 
@@ -39,7 +45,7 @@ Consequences:
   caller-supplied result schema. Content sniffing is not acceptable, and the
   ANY-cell serialization repair does not supply this distinction.
 - `RETURN []` / `RETURN {}` arrive as the strings `"[]"` / `"{}"`, never
-  null. An empty window is `[]` after parsing.
+  null. An empty `series.range` window is `[]` after parsing.
 
 ## 2. INT64, precision, and timezone rules
 
@@ -70,6 +76,9 @@ Consequences:
 |---|---|---|---|
 | `series.at` hit | JSON-text map | object | `{"close":12.5,"ts":"...","volume":7}` |
 | `series.at` miss | `null` | `null` | No such timestamp: null, not error |
+| `series.as_of` hit | JSON-text map | object | Same shape as `series.at`; `ts` is the floor timestamp |
+| `series.as_of` before the first point | `null` | `null` | Also for an empty series |
+| `series.as_of` scalar form | number or `null` | number or `null` | Null if the selected value is null or the window is empty |
 | `series.range` empty window | `"[]"` | `[]` | Never null |
 | Missing measure in `append` | `null` value in map | `null` | Full-point replacement contract |
 | Explicit null measure write | `null` value in map | `null` | Same as missing |
@@ -78,6 +87,18 @@ Consequences:
 | Nested list/map in results | JSON text, structure kept | structured | Empty containers stay `[]`/`{}` |
 | `'{"a":1}'` string property | `'{"a":1}'` string | `'{"a":1}'` string | Type by declaration, not content |
 | `c.prices` on empty series | `{"count":0,...}` text | object | `first`/`last` null; measures listed |
+
+`series.as_of(element, field, t)` selects the newest point on a vertex or
+edge with `ts <= t` (inclusive). Pass a DATETIME or INT64 microseconds for
+`t`. The map contains the observed `ts` and all measures, including nulls.
+`series.as_of(element, field, t, measure)` projects one named DOUBLE or INT64
+from that same point. A null measure stays null even if an older point has a
+value. Use the map form to distinguish that case from a missing point.
+
+Both forms seek the floor bucket and decode at most one bucket. This bound
+is constant regardless of how many points follow `t`. `series.latest` returns
+the current value and ignores any as-of time, so using it for a historical
+query risks look-ahead bias.
 
 ## 4. Capability discovery, errors, retry
 
@@ -93,7 +114,9 @@ Documented series errors (stable text, asserted by goldens and REST tests):
 | LIST/MAP measure value (`[99]`, `{v:99}`) | `<proc>: value for measure '<m>' must match its declared type` |
 | Out-of-range option (`bucket_max_points:4294967297`, `-1`, unknown key) | `<proc>: bucket_max_points must be in [1, 1000000]` / unknown-option text |
 | Out-of-DATETIME-range timestamp | `<proc>: timestamp out of DATETIME range` |
-| Unknown measure in `series.update` | `Series field [...] has no measure [...]` |
+| Invalid timestamp type in `series.as_of` | `series.as_of expects a DATETIME or INT64 timestamp` |
+| Non-string measure in `series.as_of` | `series.as_of expects the measure name as a string` |
+| Unknown measure in `series.update` or `series.as_of` | `Series field [...] has no measure [...]` |
 | Ordinary `SET` on a series field | names `series.append` / `series.update` |
 | Reload-shifting DDL on packed labels | names the shifting field, suggests fast-alter or drop-first |
 
@@ -169,7 +192,7 @@ Additional stable error texts (same catalog rules as §4):
 
 | Capability | Cypher (Lcypher) | GQL (GEAX path) |
 |---|---|---|
-| `series.range/at/latest/earliest/count/mean/...` reads | Full | Dotted names do not lex; `series_range` etc. underscore aliases work |
+| `series.range/at/as_of/latest/earliest/count/mean/...` reads | Full | Dotted names do not lex; use underscore aliases such as `series_range` and `series_as_of` (map and scalar forms) |
 | `series.append/append_batch/update/clear` writes | Full | Map literals arrive as unsupported `MkRecord`; writes stay Cypher-only |
 | `db.createSeriesField` / `db.dropSeriesField` | Full | Scalar-argument DDL works; map-argument DDL does not |
 | Inline label-DDL series sugar | Deferred on both | Deferred on both |
@@ -182,5 +205,6 @@ error, and clients must not imply GQL writes work.
 `demo/SeriesTelemetry` (sensors: temp/humidity/flags) and
 `demo/SeriesFinancial` (symbols: OHLCV) run declare → ingest → query
 (range/latest/mean) → JSONL export against a live server using stdlib-only
-REST. Sector/site fields are ordinary indexed properties; nothing in the
-engine is fixture-specific.
+REST. The financial example also compares `series.latest` with `series.as_of`
+at an earlier cutoff. Sector/site fields are ordinary indexed properties;
+nothing in the engine is fixture-specific.

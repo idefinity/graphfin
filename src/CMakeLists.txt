@@ -5,12 +5,23 @@ set(LGRAPH_SRC_DIR ${PROJECT_SOURCE_DIR})
 
 include(BuildProtobuf.cmake)
 include(BuildLGraphApi.cmake)
+include(BuildCypherLib.cmake)
+
+if (GRAPH_FIN_EMBEDDED)
+    # Server-free embedded product profile: the shared core library plus the
+    # GraphFin Embedded facade.
+    include(BuildGraphFinEmbedded.cmake)
+    install(TARGETS lgraph graphfin_embedded
+            RUNTIME DESTINATION bin
+            LIBRARY DESTINATION lib64/lgraph)
+    install(DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/../include
+            DESTINATION ./)
+else ()
 if(BUILD_JAVASDK)
     include(BuildLGraphApiForJNI.cmake)
 endif()
 include(BuildPythonApi.cmake)
 include(BuildLGraphServer.cmake)
-include(BuildCypherLib.cmake)
 include(BuildClients.cmake)
 include(BuildCythonExtension.cmake)
 include(BuildBoltLib.cmake)
@@ -107,4 +118,5 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
             COMMAND ${CMAKE_COMMAND} -E create_symlink
             ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/liblgraph.dylib
             ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/liblgraph.so)
+endif ()
 endif ()

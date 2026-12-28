@@ -1136,3 +1136,108 @@ def test_append_batch_byte_cap_error_is_atomic(rest):
     _, rows = rest.cypher(
         "MATCH (c:ByteCap {id:1}) RETURN series.count(c, 'p') AS n")
     assert rows[0][0] == 0
+
+
+def test_as_of_vertex_and_edge_wire(rest):
+    rest.cypher("CALL db.createVertexLabel('AsOf', 'id', 'id', 'INT64', false)")
+    rest.cypher("CALL db.createSeriesField('AsOf', 'prices', "
+                "[{name:'close', type:'DOUBLE'}, {name:'volume', type:'INT64'}], "
+                "{bucket_max_points:2}) YIELD field RETURN field")
+    rest.cypher("CREATE (a:AsOf {id:1}), (b:AsOf {id:2})")
+    base = 1704153600000000  # 2024-01-02 00:00:00
+    day = 86400000000
+    cutoff = base + 2 * day
+    _, rows = rest.cypher(
+        "MATCH (c:AsOf {id:1}) CALL series.append_batch(c, 'prices', "
+        "[{ts: %d, close: 10.5, volume: 100}, {ts: %d, close: 11.5, volume: 110}, "
+        "{ts: %d, close: 13.5, volume: 130}]) YIELD written RETURN written"
+        % (base, base + day, base + 3 * day))
+    assert rows == [[3]]
+
+    # The Jan 4 gap resolves to Jan 3 for both timestamp forms. Only the map
+    # needs JSON decoding; the scalar projections arrive as native numbers.
+    header, rows = rest.cypher(
+        "MATCH (c:AsOf {id:1}) RETURN series.as_of(c, 'prices', %d) AS point, "
+        "series.as_of(c, 'prices', %d, 'close') AS px, "
+        "series.as_of(c, 'prices', datetime('2024-01-04 00:00:00'), 'volume') AS vol"
+        % (cutoff, cutoff))
+    assert header == ["point", "px", "vol"] and len(rows) == 1
+    assert isinstance(rows[0][0], str)
+    assert json.loads(rows[0][0]) == {
+        "ts": "2024-01-03 00:00:00", "close": 11.5, "volume": 110}
+    assert rows[0][1:] == [11.5, 110]
+    assert isinstance(rows[0][2], int)
+
+    _, rows = rest.cypher(
+        "MATCH (c:AsOf {id:1}) RETURN series.as_of(c, 'prices', %d) AS miss, "
+        "series.as_of(c, 'prices', %d, 'close') AS missing_px, "
+        "series.as_of(c, 'prices', %d) AS point" % (base - 1, base - 1, base + 3 * day))
+    assert rows[0][:2] == [None, None]
+    assert json.loads(rows[0][2]) == {
+        "ts": "2024-01-05 00:00:00", "close": 13.5, "volume": 130}
+
+    # The other vertex has an empty series on the same label.
+    _, rows = rest.cypher(
+        "MATCH (c:AsOf {id:2}) RETURN series.as_of(c, 'prices', %d) AS point" % cutoff)
+    assert rows == [[None]]
+
+    bad_args = [
+        ("%d, 'nope'" % cutoff, "Series field [prices] has no measure [nope]"),
+        # An invalid measure is an error even when the window is empty; a
+        # missing point must not mask a bad request.
+        ("%d, 'nope'" % (base - 1), "Series field [prices] has no measure [nope]"),
+        ("'bad'", "series.as_of expects a DATETIME or INT64 timestamp"),
+        ("%d, 42" % cutoff, "series.as_of expects the measure name as a string"),
+    ]
+    for args, needle in bad_args:
+        with pytest.raises(CypherError) as err:
+            rest.cypher("MATCH (c:AsOf {id:1}) RETURN series.as_of(c, 'prices', %s) AS p"
+                        % args)
+        assert needle in str(err.value)
+
+    # A narrow integer (INT32) cutoff property is widened to microseconds, not
+    # rejected with a type-conversion error.
+    rest.cypher("CALL db.createVertexLabel('AsOfCut', 'id', 'id', 'INT64', false, "
+                "'cutoff', 'INT32', false)")
+    rest.cypher("CALL db.createSeriesField('AsOfCut', 'p', "
+                "[{name:'v', type:'INT64'}], {}) YIELD field RETURN field")
+    rest.cypher("CREATE (c:AsOfCut {id:1, cutoff: 150})")
+    rest.cypher("MATCH (c:AsOfCut {id:1}) CALL series.append_batch(c, 'p', "
+                "[{ts: 100, v: 1}, {ts: 200, v: 2}]) YIELD written RETURN written")
+    _, rows = rest.cypher(
+        "MATCH (c:AsOfCut {id:1}) RETURN series.as_of(c, 'p', c.cutoff) AS point, "
+        "series.as_of(c, 'p', c.cutoff, 'v') AS v")
+    pt = json.loads(rows[0][0])
+    assert pt["v"] == 1 and pt["ts"].startswith("1970-01-01 00:00:00")
+    assert rows[0][1] == 1
+
+    # A null close belongs to the selected point. Never carry forward an
+    # older non-null close from a different observation.
+    _, rows = rest.cypher(
+        "MATCH (c:AsOf {id:1}) CALL series.append(c, 'prices', {ts: %d, volume: 140}) "
+        "YIELD written RETURN written" % (base + 4 * day))
+    assert rows == [[1]]
+    _, rows = rest.cypher(
+        "MATCH (c:AsOf {id:1}) RETURN series.as_of(c, 'prices', %d) AS point, "
+        "series.as_of(c, 'prices', %d, 'close') AS px" % (base + 5 * day, base + 5 * day))
+    assert json.loads(rows[0][0]) == {
+        "ts": "2024-01-06 00:00:00", "close": None, "volume": 140}
+    assert rows[0][1] is None
+
+    rest.cypher("CALL db.createEdgeLabel('ASOF_EDGE', '[]')")
+    rest.cypher("CALL db.createEdgeSeriesField('ASOF_EDGE', 'w', "
+                "[{name:'v', type:'INT64'}], {}) YIELD field RETURN field")
+    rest.cypher("MATCH (a:AsOf {id:1}), (b:AsOf {id:2}) CREATE (a)-[:ASOF_EDGE]->(b)")
+    _, rows = rest.cypher(
+        "MATCH ()-[r:ASOF_EDGE]->() CALL series.append_batch(r, 'w', "
+        "[{ts: %d, v: 7}, {ts: %d, v: 9}]) YIELD written RETURN written"
+        % (base, base + 3 * day))
+    assert rows == [[2]]
+    _, rows = rest.cypher(
+        "MATCH ()-[r:ASOF_EDGE]->() RETURN series.as_of(r, 'w', %d) AS miss, "
+        "series.as_of(r, 'w', %d) AS gap, series.as_of(r, 'w', %d) AS point, "
+        "series_as_of(r, 'w', %d, 'v') AS v" % (base - 1, cutoff, base + 3 * day, cutoff))
+    assert rows[0][0] is None
+    assert json.loads(rows[0][1]) == {"ts": "2024-01-02 00:00:00", "v": 7}
+    assert json.loads(rows[0][2]) == {"ts": "2024-01-05 00:00:00", "v": 9}
+    assert rows[0][3] == 7

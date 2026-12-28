@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ziangziangziang/graphfin/actions/workflows/ci.yml">
-    <img src="https://github.com/ziangziangziang/graphfin/actions/workflows/ci.yml/badge.svg" alt="CI">
+  <a href="https://github.com/idefinity/graphfin/actions/workflows/ci.yml">
+    <img src="https://github.com/idefinity/graphfin/actions/workflows/ci.yml/badge.svg" alt="CI">
   </a>
   <a href="RELEASE.md">
     <img src="https://img.shields.io/badge/version-0.1.0--alpha-F2B705" alt="Version">
@@ -91,7 +91,7 @@ The series tell you **what happened over time**.
 
 Declare a sensor, give it a native series field, and record an observation.
 
-Run these statements separately against a fresh graph on a running GraphFin server:
+Run these statements separately against a fresh graph on a server built from the current development sources. The [candidate](#current-qualification) `6a7fa8a5` predates `series.as_of`. To run this example on that commit, replace `series.as_of` with `series.at` in the last query for an exact timestamp lookup.
 
 ```cypher
 CALL db.createVertexLabel('Sensor', 'id', 'id', 'INT64', false);
@@ -102,10 +102,11 @@ MATCH (s:Sensor {id:1})
 CALL series.append(s, 'readings',
   {ts:datetime('2024-01-02 00:00:00'), temperature:21.5})
 YIELD written RETURN written;
-MATCH (s:Sensor {id:1}) RETURN series.latest(s, 'readings') AS latest;
+MATCH (s:Sensor {id:1})
+RETURN series.as_of(s, 'readings', datetime('2024-01-02 00:00:00')) AS reading;
 ```
 
-The final query returns the observation at `2024-01-02 00:00:00` with `temperature: 21.5`. The series belongs to the sensor. Add relationships between sensors, machines, or sites, and use those relationships to select whose readings to query.
+`series.as_of` returns the latest observation at or before the cutoff. Here the reading at `2024-01-02 00:00:00` matches exactly, with `temperature: 21.5`. The series belongs to the sensor. Add relationships between sensors, machines, or sites, and use those relationships to select whose readings to query.
 
 The executable [telemetry](demo/SeriesTelemetry/telemetry.py) and [financial](demo/SeriesFinancial/financial.py) examples show client requests, range reads, aggregates, and export. REST and Bolt return collection cells as JSON text; see the [client contract](docs/architecture/09-series-client-contracts.md) for decoding rules.
 
@@ -127,30 +128,38 @@ The current tests check stored values, schema, and isolation across synthetic fi
 
 | Area | Evidence and boundary |
 | --- | --- |
-| **Crash atomicity** | Graph and series share the graph's LMDB transaction. The client gate includes durable-mode recovery after `SIGKILL`, checking acknowledged data after restart. Killing a mixed graph/series transaction while it is in flight or around commit acknowledgement remains an open qualification item. |
+| **Crash atomicity** | Graph and series share the graph's LMDB transaction. The client gate checks acknowledged series writes after a durable-mode `SIGKILL` and restart. A separate local [crash test](test/integration/test_restart_and_failure_recovery.py) verified all-or-nothing recovery of a graph-only transaction interrupted mid-write; killing a mixed graph/series transaction in flight or around commit acknowledgement remains open. |
 | **Restart / recovery** | The smoke gate restarts the server and checks vertex and edge observations across tenant graphs, including corrections and null measures. Client tests also cover series schema and data after restart. |
-| **Snapshot / restore** | A quiescent multi-graph snapshot is restored into an independent directory and its vertex and edge series are compared with expected values. The client gate also exercises `lgraph_backup`. Concurrent and interrupted snapshot qualification remains open. |
+| **Snapshot / restore** | The smoke gate restores a quiescent snapshot to a fresh directory and checks vertex and edge series. Additional local [multi-graph restore tests](test/integration/test_backup_restore_scale.py) passed for quiescent snapshots. The client gate also exercises `lgraph_backup`. Ingest during snapshots and interrupted snapshots or backups need separate coverage. |
 | **Eviction / reopen** | Four tenant graphs run with an open-graph cap of two. Tests verify eviction, reopen, corrected values, rejected stale updates, and delete/recreate isolation. Sustained pressure with active readers needs further qualification. |
 | **HA leader failure** | A three-node cluster loses its leader after acknowledged writes. Tests verify the new leader, restart the failed node, and reconcile exact vertex and edge series on every replica. In-flight writes, network partitions, and extended soak are outside this gate. |
 
-The evidence lives in the [lifecycle and snapshot tests](test/integration/test_merge_series.py), [client and recovery tests](test/integration/test_timeseries.py), and [HA tests](test/integration/test_merge_series_ha.py). The [qualification plan](docs/testing/post-merge.md) tracks the remaining failure scenarios.
+See the [lifecycle and snapshot tests](test/integration/test_merge_series.py), [client and recovery tests](test/integration/test_timeseries.py), and [HA tests](test/integration/test_merge_series_ha.py) for the checks each gate performs. The [qualification plan](docs/testing/post-merge.md) describes the broader failure scenarios.
 
 ## Current qualification
 
-**GraphFin 0.1.0-alpha is for evaluation of the qualified feature set.** It is not yet a production-qualified release.
+**GraphFin 0.1.0-alpha is for evaluation and has not been released.** The [current candidate](release/notes/0.1.0-alpha.md#validation-and-artifacts) is `main` at `6a7fa8a5` (2026-11-27 UTC). No release has been approved, packaged, or tagged.
 
-The [recorded candidate](release/notes/0.1.0-alpha.md#validation-and-artifacts), `5e31bacf50c2e1c0c2a9f6916f3a2c80f6ea46bc`, passed these isolated gates on September 22, 2026:
+The [qualification record](RELEASE.md#qualification-record) draws on chapter 7 of the administrator handbook and the 2026-12-01 local run notes. They report these results for a clean arm64 build of that commit:
 
-| Gate | Result | Scope |
+| Gate | Passed | Scope |
 | --- | --- | --- |
-| Unit | **110/110** | Selected series, lifecycle, placement, routing, and migration component regressions |
+| Unit | **121/121** | The `merge-unit` filter selects a subset of `unit_test` |
 | Smoke | **4/4** | Finance and telemetry fixtures across eviction, restart, recreation, and snapshot restore |
-| Clients | **14/14** | Client contracts and recovery checks, with the real `neo4j==4.4.6` driver |
-| HA | **2/2** | Series reconciliation after leader loss and restart, for both domain fixtures |
+| Clients | **16/16** | Client contracts and recovery with the `neo4j==4.4.6` driver |
+| HA | **2/2** | Reconciliation of acknowledged series on every replica after leader loss and restart |
 
-All four gates recorded **zero failures and zero required skips**. The candidate used the pinned arm64 compile environment, CentOS 7.9, GCC 8.4.0, and an incremental `RelWithDebInfo` build. Source identity, binary hashes, commands, XML results, and logs are recorded with the runs.
+All four gates recorded **zero failures and zero skips**. Two targeted GoogleTest runs also passed (**2/2 + 5/5**). The evidence bundle for that commit was stored locally under `/tmp` and is **not archived in this repository**.
 
-These results apply to that candidate and those tests. Final clean-build and package qualification, compatibility fixtures, full sanitizers, and extended failure/soak testing remain open. Packages and the GitHub prerelease have not been published. See the [release status](RELEASE.md).
+The development branch at `eb207fe2` adds `series.as_of`, the race-free HA sentinel test setup, and updated release documentation. Clean-tree gates at that commit (archived in [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)) passed on both arm64 and x86_64: unit **126/126**, smoke **4/4**, clients **17/17**, HA **2/2**, HA chaos **11/11**, and the 10 HA deadline unit tests, with zero failures and zero skips. These are development results, not release approval.
+
+[Before release](RELEASE.md#remaining-release-requirements):
+
+- Run full ASan, UBSan, and TSan checks, set performance budgets, and complete the 24-hour and 72-hour soak runs.
+- Complete the series-specific ACL denial matrix. The 8/8 result covers graph-level permissions only.
+- Rerun HA chaos on the final release candidate. The sentinel setup fix is in this branch and the suite passed 11/11 at `eb207fe2`; network partitions, in-flight writes, and extended soak remain open.
+- Update the runtime banner and CLI, which still identify TuGraph 4.5.2. Build packages, generate checksums, and run clean-install and backup/restore smoke tests.
+- Archive the evidence and obtain approval before tagging `v0.1.0-alpha` and publishing the GitHub prerelease.
 
 ## Architecture
 
@@ -209,8 +218,8 @@ Whole-graph placement, routing, fencing, and migration-state components are also
 | --- | --- |
 | Property graph | Labeled vertices and edges, ordinary properties, indexes, and graph queries inherited from TuGraph |
 | Vertex and edge series | Named fields with typed measures, microsecond timestamps, and null values |
-| Series writes | Append or replace a point, update a measure, value-based compare-and-set, and clear |
-| Series reads | Exact-point, inclusive-range, earliest/latest, count, and aggregate operations |
+| Series writes | Append or replace points individually or in batches, update a measure, use value-based compare-and-set, and clear |
+| Series reads | Exact-point, inclusive-range, earliest/latest, count, and aggregate operations. The development sources also support `series.as_of`. |
 | Graph transactions | Graph records and series buckets in one transaction domain per graph |
 | Multi-graph lifecycle | Separate stores, lazy open, bounded admission, eviction, and lifecycle metrics |
 | Client interfaces | Cypher through REST, RPC, and Bolt, with Python examples and explicit wire contracts |
@@ -233,7 +242,7 @@ The current boundaries are explicit:
 - **Mutable observations, not revision history.** Each timestamp holds one point. Append replaces an existing point, and omitted measures become null. Earlier revisions and “what was known then?” queries are not available. Ordinary graph edges do not encode historical validity by themselves.
 - **Time and numeric conventions belong to the application.** Timestamps have microsecond precision but no timezone identifier. New non-null `DOUBLE` values must be finite. Exact fixed-scale quantities can use `INT64` by application convention; there is no native financial decimal type.
 - **Compare-and-set is value-based.** It checks the expected current value, but provides neither persisted request deduplication nor revision tokens. Replaying a write after another writer's correction can overwrite newer data.
-- **Large reads and ingestion need care.** Range bounds are inclusive, and results are materialized. Bounded streaming, stable cursors, and native batch ingestion remain planned.
+- **Large reads and writes need care.** Range bounds are inclusive, and results are materialized. Bounded streaming and stable cursors remain planned. `series.append_batch` accepts up to 100,000 points per call.
 - **Series schema changes are constrained.** Measure redefinition and unsafe field-ID-shifting changes are guarded. Stable series identity and a reviewed migration path remain roadmap work.
 - **Clients have explicit contracts.** REST/Bolt collection results require JSON decoding; large `INT64` values need precision-safe handling. Series writes use Cypher; GQL series syntax is only partially supported.
 - **Distributed sharding is incomplete.** Placement components do not yet provide live forwarding, integrated receiver fencing, replicated placement authority, or migration data movement. Intra-graph sharding, cross-shard queries, and distributed transactions are not supported features.
@@ -245,20 +254,18 @@ The [capability matrix](docs/product.md), [client contract](docs/architecture/09
 
 Follow the [developer quick start](docs/getting-started.md) to clone with submodules, provision the pinned compile image, build this fork, and start a local server. It includes the server command and executable examples.
 
-After provisioning the documented environment:
+After provisioning the documented environment, run an incremental build, then reuse its binaries for the unit and smoke gates:
 
 ```bash
-# Build the fork; retain objects on subsequent runs.
 CLEAN=0 JOBS=2 BUILD_TYPE=RelWithDebInfo bash qa/local/run.sh build
 
-# Reuse the binaries; these commands do not rebuild.
 bash ci/merge/run.sh unit
 bash ci/merge/run.sh smoke
 ```
 
 The runner uses isolated test databases and records source, binary, and image provenance. The quick start also explains how to provision the pinned client driver and run the client and three-node HA gates.
 
-Public GraphFin packages and runtime images are not yet published. Upstream TuGraph runtime images do not contain GraphFin's native series and multi-graph changes. Legacy `lgraph_*` executable and API names remain in use.
+No official packages or runtime images have been published for this candidate. Upstream TuGraph runtime images do not contain GraphFin's native series and multi-graph changes. Legacy `lgraph_*` executable and API names remain in use.
 
 ## Documentation and roadmap
 
@@ -273,7 +280,7 @@ Public GraphFin packages and runtime images are not yet published. Upstream TuGr
 | [Release status](RELEASE.md) and [candidate notes](release/notes/0.1.0-alpha.md) | Recorded results and publication blockers |
 | [Roadmap](docs/roadmap.md) | Delivery order and exit criteria |
 
-The next steps are stronger operational qualification, stable series identity, batched ingestion and bounded reads, integrated whole-graph sharding, and historical analysis primitives.
+The next steps are stronger operational qualification, stable series identity, bounded reads, integrated whole-graph sharding, and historical analysis primitives.
 
 Inherited TuGraph manuals remain useful reference material. Their version numbers and feature claims are separate from GraphFin's current qualification record.
 

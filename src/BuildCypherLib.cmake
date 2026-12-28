@@ -72,15 +72,19 @@ set(LGRAPH_CYPHER_SRC   # find cypher/ -name "*.cpp" | sort
         cypher/parser/generated/LcypherParser.cpp
         cypher/parser/generated/LcypherVisitor.cpp
         cypher/procedure/procedure.cpp
-        cypher/procedure/procedure_bolt.cpp
-        cypher/procedure/procedure_import.cpp
-        cypher/procedure/procedure_import_v3.cpp
         cypher/procedure/utils.cpp
         cypher/resultset/record.cpp
         cypher/monitor/monitor_manager.cpp
         cypher/execution_plan/optimization/rewrite/schema_rewrite.cpp
         cypher/execution_plan/optimization/rewrite/graph.cpp
         )
+
+if (NOT GRAPH_FIN_EMBEDDED)
+    list(APPEND LGRAPH_CYPHER_SRC
+            cypher/procedure/procedure_bolt.cpp
+            cypher/procedure/procedure_import.cpp
+            cypher/procedure/procedure_import_v3.cpp)
+endif ()
 
 add_library(${TARGET_LGRAPH_CYPHER_LIB} STATIC
         ${LGRAPH_CYPHER_SRC}
@@ -89,6 +93,14 @@ add_library(${TARGET_LGRAPH_CYPHER_LIB} STATIC
 # Internal-only static library: use the lean Boost.Log include path. PRIVATE
 # keeps the macro away from lgraph and any downstream consumer.
 target_compile_definitions(${TARGET_LGRAPH_CYPHER_LIB} PRIVATE LGRAPH_LOG_LEAN)
+if (GRAPH_FIN_EMBEDDED)
+    # Drop server-only procedure registrations and Bolt result streaming in
+    # the embedded query profile. PUBLIC because global_procedures lives in a
+    # header: every TU that includes procedure.h instantiates its own table, so
+    # consumers of this library must see the same definition.
+    target_compile_definitions(${TARGET_LGRAPH_CYPHER_LIB} PUBLIC LGRAPH_EMBEDDED)
+    set_target_properties(${TARGET_LGRAPH_CYPHER_LIB} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif ()
 
 set_target_properties(${TARGET_LGRAPH_CYPHER_LIB} PROPERTIES LINKER_LANGUAGE CXX)
 
@@ -101,5 +113,7 @@ target_link_libraries(${TARGET_LGRAPH_CYPHER_LIB} PUBLIC
         geax_isogql
         lgraph)
 
-target_link_libraries(${TARGET_LGRAPH_CYPHER_LIB} PRIVATE
-        lgraph_server_lib)
+if (NOT GRAPH_FIN_EMBEDDED)
+    target_link_libraries(${TARGET_LGRAPH_CYPHER_LIB} PRIVATE
+            lgraph_server_lib)
+endif ()

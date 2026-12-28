@@ -1,0 +1,188 @@
+\chapter{资格状态与发布边界}\label{ch:status}
+
+本章是管理员在决定是否采用某个构建之前，最应该先读的一章。
+它把“代码里有”、“跑过一次”、“有可归档证据”和“已完成资格认证”四种状态分开。
+
+\section{当前已验证的构建}
+
+\begin{specbox}[本次验证的标识]
+\begin{itemize}[leftmargin=1.2em]
+\item 提交：\file{6a7fa8a59f177875e62e9ad8e2c48228bcb77b44}（\cmd{origin/main}）；
+\item 构建：Docker 内干净构建，Make / \cmd{JOBS=2} / RelWithDebInfo / \cmd{BUILD_PROCEDURE=OFF}；
+\item 预检：\cmd{qa/local/run.sh doctor} 返回 PREFLIGHT OK；
+\item 构建耗时：2659 秒（44.3 分钟），\cmd{rc=0}；
+\item 所有通过记录的 manifest 都有 \cmd{source.commit=6a7fa8a5\ldots}、\cmd{source.dirty={}}。
+\end{itemize}
+\end{specbox}
+
+\begin{table}[htbp]
+\centering
+\caption{正式四套门禁结果}
+\label{tab:gates}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}p{2.2cm}X@{}}
+\toprule
+\textbf{门禁} & \textbf{结果} & \textbf{范围}\\
+\midrule
+unit & \statusok\ 121 / 0 / 0 & 配置的 merge-unit 过滤器，不是 \cmd{unit_test} 全部用例\\
+smoke & \statusok\ 4 / 0 / 0 & 金融与遥测 fixture，覆盖淘汰、重启、重建与快照恢复\\
+clients & \statusok\ 16 / 0 / 0 & 客户端契约与恢复检查，使用真实 \cmd{neo4j==4.4.6}\\
+ha & \statusok\ 2 / 0 / 0 & 主节点丢失后两个领域 fixture 的序列逐值一致\\
+targeted gtest & \statusok\ 2/2 + 5/5 & 公共头文件与五-case 定向选择\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cbox}[证据完整性]
+四套门禁使用同一组二进制哈希。门禁工作树保持干净；构建树里只有为补齐子模块而复制的源文件。
+没有推送、打 tag、开 PR 或合并。
+\end{cbox}
+
+\begin{cbox}[开发分支补充验证]
+在 \cmd{main} 之后，开发分支提交 \cmd{eb207fe2} 新增了 \cmd{series.as\_of}、
+无竞态的 HA 哨兵测试初始化、HA 截止时间加固以及发布文档同步。该提交在 arm64 与
+x86\_64 两个平台、干净工作树上的门禁结果为 unit 126/126、smoke 4/4、
+clients 17/17、ha 2/2、HA chaos 11/11，另有 10 个 HA 截止时间单元测试通过
+（零失败、零跳过），证据归档在 \file{release/evidence/0.1.0-alpha/}。
+这是开发验证结果，不是发布批准。
+\end{cbox}
+
+\section{未接门禁的集成测试}
+
+同一批二进制上还跑了十套原先不在正式门禁里的测试。九套通过，一套在修复脚手架后通过。
+
+\begin{table}[htbp]
+\centering
+\caption{扩展集成测试清单}
+\label{tab:extra-suites}
+\begin{tabularx}{\textwidth}{@{}p{4.0cm}p{2.0cm}X@{}}
+\toprule
+\textbf{套件} & \textbf{结果} & \textbf{对应关注点}\\
+\midrule
+\cmd{recovery} & \statusok\ 3/3 & SIGKILL 后数据完整性\\
+\cmd{backup_restore} & \statusok\ 3/3 & 快照与多图恢复\\
+\cmd{acl} & \statusok\ 8/8 & 多图权限（不是 series 专属拒绝矩阵）\\
+\cmd{restart_crash} & \statusok\ 4/4 & 事务中途 kill\\
+\cmd{lifecycle_restart} / eviction & \statusok\ 1/1、2/2 & 生命周期与图淘汰\\
+\cmd{perf_latency} / \cmd{perf_storage} & \statusok\ 4/4、2/2 & 延迟与存储放大\\
+soak（2 分钟） & \statusok\ 1/1 & 短时稳定性与资源趋势\\
+\cmd{ha_chaos} & \statuswarn\ 4/11 $\to$ 11/11 & 修复测试脚手架后通过；修复未合并\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warnbox}[“通过”不等于“资格认证”]
+这些套件由临时证据运行器执行，不是产品门禁的一部分。它们证明了当前构建上没有回归，
+但没有覆盖全部失败场景、资源压力与升级路径。
+\end{warnbox}
+
+\section{资格项状态矩阵}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92,transform shape]
+  \def\cw{2.4}
+  \foreach \x/\lab in {0/资格项,2.4/已验证,4.8/有限,7.2/未完成}
+    \node[font=\small\bfseries,anchor=west] at (\x,6.4){\lab};
+  \foreach \y/\name/\c in {
+    5.6/核心回归/gfgreen,
+    4.8/崩溃原子性/gfgreen,
+    4.0/快照恢复/gfgreen,
+    3.2/HA 失败切换/gfgold,
+    2.4/Sanitizer/ibmred,
+    1.6/性能预算/ibmred,
+    0.8/产品身份/ibmred,
+    0.0/打包与发布/ibmred}
+  {
+    \node[anchor=west,font=\small] at (0,\y){\name};
+    \fill[\c] (\cw,\y+0.2) rectangle (\cw+0.9,\y+0.62);
+    \fill[\c] (\cw*2,\y+0.2) rectangle (\cw*2+0.9,\y+0.62);
+    \fill[\c] (\cw*3,\y+0.2) rectangle (\cw*3+0.9,\y+0.62);
+  }
+  \node[note] at (10.4,5.6){四套门禁全绿};
+  \node[note] at (10.4,4.8){SIGKILL 后已确认写入};
+  \node[note] at (10.4,4.0){业务快照与多图恢复};
+  \node[note] at (10.4,3.2){仅窄门禁，chaos 修复未合并};
+  \node[note] at (10.4,2.4){全量 ASan/UBSan/TSan 未跑};
+  \node[note] at (10.4,1.6){数值预算未定，24/72h 未起跑};
+  \node[note] at (10.4,0.8){banner 与 CLI 仍显示 TuGraph 4.5.2};
+  \node[note] at (10.4,0.0){tag、安装包、校验和未做};
+\end{tikzpicture}
+\caption{资格项状态：绿色为已验证，黄色为有限，红色为未完成}
+\label{fig:qualification-matrix}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{发布前仍未完成的项目与说明}
+\label{tab:open-items}
+\begin{tabularx}{\textwidth}{@{}p{3.8cm}p{1.6cm}X@{}}
+\toprule
+\textbf{项目} & \textbf{状态} & \textbf{说明}\\
+\midrule
+MERGE-07 崩溃原子性 & \statuswarn & 仅验证了纯图事务中途 kill 的恢复；图与序列混合事务在提交确认前后的崩溃未做\\
+MERGE-08 快照恢复 & \statuswarn & 仅验证了静默多图快照恢复；快照期间并发写入与快照/备份中断未做\\
+MERGE-13 series ACL & \statuswarn & 只覆盖图级 ACL 8/8，series 专属拒绝矩阵未做\\
+MERGE-09/10 HA & \statuswarn & 窄门禁 2/2；chaos 修复在本地分支，未合并\\
+MERGE-16 Sanitizer & \statusno & 全量 ASan/UBSan/TSan 未跑；现有 \file{build-asan/} 的编译 flags 为空\\
+性能与浸泡 & \statusno & 五个 profile 与数值预算未定；24h/72h 未起跑\\
+产品身份 & \statusno & 运行时 banner 与 CLI 仍显示 TuGraph 4.5.2\\
+打包与安装 & \statusno & 安装包、校验和、全新安装与备份恢复 smoke 未开始\\
+Tag 与发布 & \statusno & CI 只在 \cmd{v*} tag 或手动触发时编译；尚未打 tag\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cbox}[产品身份的耦合]
+\file{src/server/bolt_handler.cpp} 把 server meta 写成 \cmd{Neo4j/tugraph-db}，
+\file{toolkits/lgraph_cli.cpp} 用字符串 \cmd{tugraph-db} 识别服务端。
+只改 banner 会让 CLI 认不出来。\file{version.h} 里的 4.5.2 是数据库兼容版本，不应改成产品版本；
+需要新增独立的产品显示版本。
+\end{cbox}
+
+\section{文档与元数据现状}
+
+\begin{warnbox}[以在线状态为准]
+PR \#8、\#9 已于 2026-11-27 合入 \cmd{main}（\cmd{6a7fa8a5}）。
+\file{RELEASE.md} 与 \file{release/notes/0.1.0-alpha.md} 已按该提交同步更新；
+\file{PRODUCT.json} 的 \cmd{repository} 字段已改为 \cmd{idefinity/graphfin}。
+评估时应以本章和归档证据为准，并以 \cmd{origin/main} 的当前引用核对在线状态。
+\end{warnbox}
+
+\section{距离可发布的估算}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \draw[thick,ibmblue] (0,3.6)--(12,3.6);
+  \foreach \x/\lab in {1/已验证,3.5/证据归档,6/24h soak,8.5/身份与打包,11/RC 发布}
+    \draw[ibmblue] (\x,3.4)--(\x,3.8) node[note,below] at (\x,3.1){\lab};
+  \node[gfbg] (a) at (1,4.5) {当前位置};
+  \node[gfb] (b) at (3.5,4.5) {补门禁};
+  \node[gfb] (c) at (6,4.5) {后台跑};
+  \node[gfb] (d) at (8.5,4.5) {1--2 天};
+  \node[gfb] (e) at (11,4.5) {半天};
+  \draw[gfedge] (a)--(b); \draw[gfedge] (b)--(c);
+  \draw[gfedge] (c)--(d); \draw[gfedge] (d)--(e);
+  \node[note] at (6,2.1) {soak 是日历上的长杆，可与打包并行};
+  \node[note] at (6,1.45) {估算：8--12 个专注工作日 + 至少 24 小时墙上时间};
+  \node[note] at (6,0.8) {单人执行约 2--3 周日历时间};
+\end{tikzpicture}
+\caption{从当前状态到 RC 的工作路径}
+\label{fig:release-path}
+\end{figure}
+
+\begin{notebox}[加速方案]
+若只追求一个 RC，可以把 soak 降为 24 小时、sanitizer 只报告覆盖范围而不要求全量运行，
+几天内可出 RC。若按 \file{RELEASE.md} 自己定义的门槛执行，不应跳过这些项目。
+\end{notebox}
+
+\section{管理员采用建议}
+
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{适合评估}：统一数据模型、Cypher 与序列联动、单图事务原子性、多图生命周期。
+\item \textbf{暂不适合}：生产关键业务、跨图事务、大规模分布式图分析、长期在线浸泡依赖。
+\item \textbf{采用前必做}：在独立目录跑一遍备份恢复演练；记录二进制哈希与提交；
+  对照 \tabref{tab:open-items} 确认哪些声明不能对外做。
+\end{enumerate}
+
+\FloatBarrier

@@ -33,21 +33,28 @@ and vendor-specific ingestion are application projects, not engine milestones.
 
 | Status | Item |
 | --- | --- |
-| done (unpushed) | Item 3 first slice: `series.append_batch` — per-bucket merge (`SeriesStore::UpsertBatch` + transaction batch setters), last-wins within-batch duplicates, `written`/`replaced` stats, 100k points/call cap. No on-disk format change; point-cap split layout byte-identical to sequential ascending appends |
-| TODO | Item 3 remainder: resumable ingestion, bounded reads/as-of access, streaming aggregates |
+| done (merged in main via PR #8) | Item 3 first slice: `series.append_batch` — per-bucket merge (`SeriesStore::UpsertBatch` + transaction batch setters), last-wins within-batch duplicates, `written`/`replaced` stats, 100k points/call cap. No on-disk format change; point-cap split layout byte-identical to sequential ascending appends |
+| done (this branch) | Item 3 as-of access: `series.as_of` (alias `series_as_of`) returns the newest point at or before a cutoff as a map or a scalar measure. `SeriesStore::AsOf` decodes at most one bucket; `Transaction::GetVertexSeriesAsOf` and `Transaction::GetEdgeSeriesAsOf` expose the read. Includes unit, golden, and REST wire tests plus the client contract. |
+| TODO | Item 3 remainder: resumable ingestion and streaming aggregates |
 | TODO | Open-bucket catalog (in-memory directory of the writable bucket per series) so per-symbol micro-batches stay cheap across calls |
 | TODO | Segmented bucket format (TSB2) design, gated behind item 2's identity/compatibility review |
+
+## Embedded track (GraphFin Embedded)
+
+| Status | Item |
+| --- | --- |
+| done (this branch) | M0 feasibility: `GRAPH_FIN_EMBEDDED` build profile, server-free `graphfin::Database` (`Query`/`Exec`), `lgraph_cypher_lib` decoupled from `lgraph_server_lib`, Bolt result streaming compiled out, server-only procedures unregistered or guarded, smoke test and design doc (`docs/architecture/15-graphfin-embedded.md`) |
+| TODO | Durability hardening, typed C ABI, Python package, public native series API, backup API, optional vector index, packaging and cross-platform qualification |
 
 ## Reorganization track (REVIEW.md follow-ups)
 
 | Status | Item |
 | --- | --- |
-| done (unpushed) | PR fast checks vs main full suite; `pr-targeted` Docker gate disabled |
-| done (unpushed) | `dev/phase0/` → `qa/local/`; experiment/sanitizer sources archived under `docs/architecture/evidence/phase0/` |
-| done (unpushed) | `graphfin_server` alias, `lgraph_server` compat + smoke check |
-| done (unpushed) | `test/suites.json` catalog; pr/merge/main/qa runners wired |
-| done (unpushed) | Perf/soak tiers (`perf-smoke`, `perf-series`, `perf-soak`) split from the main correctness gate |
-| TODO | Push the 4 local commits to PR #1 |
+| done (merged in main via PR #8/#9) | PR fast checks vs main full suite; `pr-targeted` Docker gate disabled |
+| done (merged in main via PR #8/#9) | `dev/phase0/` → `qa/local/`; experiment/sanitizer sources archived under `docs/architecture/evidence/phase0/` |
+| done (merged in main via PR #8/#9) | `graphfin_server` alias, `lgraph_server` compat + smoke check |
+| done (merged in main via PR #8/#9) | `test/suites.json` catalog; pr/merge/main/qa runners wired |
+| done (merged in main via PR #8/#9) | Perf/soak tiers (`perf-smoke`, `perf-series`, `perf-soak`) split from the main correctness gate |
 | TODO | Decide PR C++ slice: catalog has `pr-unit`, job currently disabled |
 | TODO | Scope CodeQL c-cpp off PRs (settings change, not code) |
 | TODO | GraphFin-tagged images + new lockfile; client/lib/storage migration per REVIEW stages |

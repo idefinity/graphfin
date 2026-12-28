@@ -1622,15 +1622,32 @@ cypher::FieldData BuiltinFunction::Bin(RTContext *ctx, const Record &record,
 
 namespace {
 
-/** Reads a series.* timestamp argument: a DATETIME or INT64 microseconds. */
+/** Reads a series.* timestamp argument: a DATETIME or an integer in microseconds.
+ *
+ * `IsInteger()` covers INT8/INT16/INT32/INT64, but `AsInt64()` only converts an
+ * exact INT64 (it throws std::bad_cast otherwise), so narrow integer values are
+ * widened here explicitly. */
 bool SeriesArgToMicros(const cypher::Entry &e, int64_t *micros) {
     if (e.type != cypher::Entry::CONSTANT) return false;
-    if (e.constant.scalar.IsDateTime()) {
-        *micros = e.constant.scalar.AsDateTime().MicroSecondsSinceEpoch();
+    const auto &v = e.constant.scalar;
+    if (v.IsDateTime()) {
+        *micros = v.AsDateTime().MicroSecondsSinceEpoch();
         return true;
     }
-    if (e.constant.IsInteger()) {
-        *micros = e.constant.scalar.AsInt64();
+    if (v.IsInt64()) {
+        *micros = v.AsInt64();
+        return true;
+    }
+    if (v.IsInt32()) {
+        *micros = v.AsInt32();
+        return true;
+    }
+    if (v.IsInt16()) {
+        *micros = v.AsInt16();
+        return true;
+    }
+    if (v.IsInt8()) {
+        *micros = v.AsInt8();
         return true;
     }
     return false;
@@ -1712,6 +1729,12 @@ bool TxnSeriesCount(lgraph::Transaction &txn, const SeriesTarget &target, const 
     return txn.GetVertexSeriesCount(target.vid, field, t0, t1, count);
 }
 
+bool TxnSeriesAsOf(lgraph::Transaction &txn, const SeriesTarget &target,
+                   const std::string &field, int64_t t, lgraph::series::Point *point) {
+    if (target.is_edge) return txn.GetEdgeSeriesAsOf(target.euid, field, t, point);
+    return txn.GetVertexSeriesAsOf(target.vid, field, t, point);
+}
+
 bool TxnSeriesLatest(lgraph::Transaction &txn, const SeriesTarget &target,
                      const std::string &field, lgraph::series::Point *point) {
     if (target.is_edge) return txn.GetEdgeSeriesLatest(target.euid, field, point);
@@ -1724,20 +1747,30 @@ bool TxnSeriesEarliest(lgraph::Transaction &txn, const SeriesTarget &target,
     return txn.GetVertexSeriesEarliest(target.vid, field, point);
 }
 
+size_t SeriesMeasureIndex(const SeriesTarget &target, const std::string &field,
+                          const std::string &measure) {
+    for (size_t i = 0; i < target.measures.size(); ++i) {
+        if (target.measures[i].name == measure) return i;
+    }
+    THROW_CODE(InputError, "Series field [{}] has no measure [{}]", field, measure);
+}
+
+cypher::FieldData MeasureToFieldData(const lgraph::series::MeasureRef &measure,
+                                     const lgraph::series::MeasureValue &v) {
+    if (v.is_null) return cypher::FieldData(lgraph::FieldData());
+    if (measure.type == lgraph::series::MeasureType::DOUBLE) {
+        return cypher::FieldData(lgraph::FieldData(v.d));
+    }
+    return cypher::FieldData(lgraph::FieldData(v.i));
+}
+
 /** One point as a map: `ts` plus one entry per measure, absent ones as null. */
 cypher::FieldData PointToMap(const lgraph::series::Point &p,
                              const std::vector<lgraph::series::MeasureRef> &measures) {
     cypher::FieldData::CYPHER_FIELD_DATA_MAP m;
     m.emplace("ts", cypher::FieldData(lgraph::FieldData(lgraph::DateTime(p.ts))));
     for (size_t i = 0; i < measures.size() && i < p.values.size(); ++i) {
-        const auto &v = p.values[i];
-        if (v.is_null) {
-            m.emplace(measures[i].name, cypher::FieldData(lgraph::FieldData()));
-        } else if (measures[i].type == lgraph::series::MeasureType::DOUBLE) {
-            m.emplace(measures[i].name, cypher::FieldData(lgraph::FieldData(v.d)));
-        } else {
-            m.emplace(measures[i].name, cypher::FieldData(lgraph::FieldData(v.i)));
-        }
+        m.emplace(measures[i].name, MeasureToFieldData(measures[i], p.values[i]));
     }
     return cypher::FieldData(std::move(m));
 }
@@ -1779,16 +1812,7 @@ cypher::FieldData SeriesAggregate(RTContext *ctx, const Record &record,
         THROW_CODE(InputError, "series mean/min/max/sum expects the measure name as a string");
     }
     const std::string measure = mv.constant.scalar.AsString();
-    size_t idx = target.measures.size();
-    for (size_t i = 0; i < target.measures.size(); ++i) {
-        if (target.measures[i].name == measure) {
-            idx = i;
-            break;
-        }
-    }
-    if (idx == target.measures.size()) {
-        THROW_CODE(InputError, "Series field [{}] has no measure [{}]", field, measure);
-    }
+    const size_t idx = SeriesMeasureIndex(target, field, measure);
 
     int64_t t0 = lgraph::series::kMinTs;
     int64_t t1 = lgraph::series::kMaxTs;
@@ -1913,6 +1937,39 @@ cypher::FieldData BuiltinFunction::SeriesAt(RTContext *ctx, const Record &record
     }
     if (points.empty()) return cypher::FieldData(lgraph::FieldData());  // no such point
     return PointToMap(points.front(), target.measures);
+}
+
+cypher::FieldData BuiltinFunction::SeriesAsOf(RTContext *ctx, const Record &record,
+                                              const std::vector<ArithExprNode> &args) {
+    if (args.size() != 4 && args.size() != 5) CYPHER_ARGUMENT_ERROR();
+    SeriesTarget target;
+    std::string field;
+    ResolveSeriesTarget(ctx, record, args, &target, &field);
+    int64_t t = 0;
+    if (!SeriesArgToMicros(args[3].Evaluate(ctx, record), &t)) {
+        THROW_CODE(InputError, "series.as_of expects a DATETIME or INT64 timestamp");
+    }
+    // Validate the optional measure argument before the lookup, so an unknown
+    // measure or a non-string argument is an error even when the window is
+    // empty (a missing window must never mask an invalid request).
+    const bool scalar = args.size() == 5;
+    size_t idx = 0;
+    if (scalar) {
+        auto mv = args[4].Evaluate(ctx, record);
+        if (!mv.IsString()) {
+            THROW_CODE(InputError, "series.as_of expects the measure name as a string");
+        }
+        idx = SeriesMeasureIndex(target, field, mv.constant.scalar.AsString());
+    }
+    lgraph::series::Point p;
+    if (!TxnSeriesAsOf(*ctx->txn_->GetTxn(), target, field, t, &p)) {
+        THROW_CODE(InternalError, "Corrupt series in field [{}] of {}", field,
+                   SeriesTargetDesc(target));
+    }
+    if (p.values.empty()) return cypher::FieldData(lgraph::FieldData());
+    if (!scalar) return PointToMap(p, target.measures);
+    if (idx >= p.values.size()) return cypher::FieldData(lgraph::FieldData());
+    return MeasureToFieldData(target.measures[idx], p.values[idx]);
 }
 
 cypher::FieldData BuiltinFunction::SeriesLatest(RTContext *ctx, const Record &record,

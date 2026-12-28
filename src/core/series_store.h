@@ -158,6 +158,15 @@ class SeriesStore {
     bool Earliest(KvTransaction& txn, const ElementKey& elem, uint16_t field_id,
                   const std::vector<MeasureColumn>& columns, Point* point) const;
 
+    /**
+     * Reads the newest point with ts <= t (inclusive floor). `out` is left
+     * with no values if the field has no point at or before t. Decodes at most
+     * one bucket, so the cost is independent of how many points follow t.
+     * Returns false only for a malformed stored bucket.
+     */
+    bool AsOf(KvTransaction& txn, const ElementKey& elem, uint16_t field_id, int64_t t,
+              const std::vector<MeasureColumn>& columns, Point* out) const;
+
     /** True if any bucket exists for this (element, field). */
     bool HasSeries(KvTransaction& txn, const ElementKey& elem, uint16_t field_id) const;
 

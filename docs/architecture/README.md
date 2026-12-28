@@ -32,6 +32,7 @@ Placement components do not yet provide a complete distributed request path.
 | Recovery | [Backup, restore and snapshots](05-backup-restore-snapshot.md) |
 | Request paths | [Server baseline](06-server-and-request-paths.md), [sharding status](12-sharding-status.md) |
 | Memory and scope | [Memory footprint](13-memory-footprint.md), [intra-graph sharding boundary](14-intra-graph-sharding-note.md) |
+| Embedded profile | [GraphFin Embedded (M0 feasibility)](15-graphfin-embedded.md) |
 | Qualification | [Post-merge tests](../testing/post-merge.md), [historical baseline](09-test-baseline.md) |
 
 The [original Phase 0 overview](../history/architecture-phase0.md) is retained for

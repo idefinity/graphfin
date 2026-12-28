@@ -21,8 +21,10 @@
 #include "cypher/execution_plan/validation/graph_name_checker.h"
 #include "cypher/execution_plan/optimization/pass_manager.h"
 
+#ifndef LGRAPH_EMBEDDED
 #include "bolt/connection.h"
 #include "server/bolt_session.h"
+#endif
 
 namespace cypher {
 
@@ -94,6 +96,7 @@ int ExecutionPlanV2::Execute(RTContext* ctx) {
     }
     ctx->result_ = std::make_unique<lgraph_api::Result>(lgraph_api::Result(header));
 
+#ifndef LGRAPH_EMBEDDED
     if (ctx->bolt_conn_) {
         std::unordered_map<std::string, std::any> meta;
         meta["fields"] = ctx->result_->BoltHeader();
@@ -104,6 +107,7 @@ int ExecutionPlanV2::Execute(RTContext* ctx) {
         session->state = bolt::SessionState::STREAMING;
         ctx->result_->MarkPythonDriver(session->python_driver);
     }
+#endif
 
     try {
         OpBase::OpResult res;
