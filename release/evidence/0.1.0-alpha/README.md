@@ -1,18 +1,19 @@
 # GraphFin 0.1.0-alpha — clean-tree gate evidence
 
 These are the gate outputs produced on this development branch at source
-commit `5d73b49f948f9d59ff864722b20536abd22a4ba3`. That commit contains:
+commit `7aebd07b8fc5b938282784dd71d3ee173a124bf0`. That commit contains:
 
 - `series.as_of` / `series_as_of` point-in-time reads
   (`SeriesStore::AsOf`, `Transaction::GetVertexSeriesAsOf`,
   `Transaction::GetEdgeSeriesAsOf`, Cypher builtin);
 - the race-free `setup_sentinel()` fix in `test/integration/ha_util.py`, the
-  bounded HA deadlines/RPC transport timeout, the soak cleanup fix and the
-  `set_rpc_timeout_ms()` Python client binding;
+  bounded HA deadlines/RPC transport timeout (`set_rpc_timeout_ms` /
+  `get_rpc_timeout_ms` in the Python client binding, per-request transport
+  timeout in `RpcSingleClient`), the soak cleanup fix;
 - the reconciliation of the 0.1.0-alpha release documents with `main`.
 
 Both source trees were clean when the gates ran: every `manifest.json` records
-`source.commit = 5d73b49f948f9d59ff864722b20536abd22a4ba3` and
+`source.commit = 7aebd07b8fc5b938282784dd71d3ee173a124bf0` and
 `source.dirty = {}`.
 
 ## Results
@@ -26,7 +27,7 @@ All gates recorded **zero failures and zero skipped tests**.
 | `clients` (`neo4j==4.4.6`) | **17/17** | **17/17** |
 | `ha` | **2/2** | **2/2** |
 | `ha-chaos` (`test_ha_chaos.py`) | **11/11** | **11/11** |
-| `test_ha_util_deadline.py` | **6/6** | **6/6** |
+| `test_ha_util_deadline.py` | **8/8** | **8/8** |
 | `AsOf` gtests + `TestCypherSuite` + `TestGqlSuite` | **7/7** | **7/7** |
 
 ## Environments
@@ -44,10 +45,10 @@ All gates recorded **zero failures and zero skipped tests**.
 - Build: CMake `RelWithDebInfo`, `BUILD_PROCEDURE=OFF`, `WITH_TESTS=ON`,
   `ENABLE_BUILD_ON_AARCH64=ON`, Ninja generator, generated from the `main`
   tree plus opt-in build-speed settings in the build tree (PCH, gold linker,
-  ccache). The build and incremental review-fix rebuild finished successfully.
+  ccache). The build and incremental review-fix rebuilds finished successfully.
   The exact `CMakeCache.txt` used by each gate is copied beside its manifest.
-- Evidence directories: `arm64/unit-lk9gypz0`, `arm64/smoke-qma42l0d`,
-  `arm64/ha-1oi5hztg`, `arm64/clients-pzwxpusp`; raw logs
+- Evidence directories: `arm64/unit-_9mrfmds`, `arm64/smoke-rngh1cqh`,
+  `arm64/ha-j3shqzfx`, `arm64/clients-56ck1doo`; raw logs
   `arm64/ha-chaos.log` and `arm64/asof-golden.log`.
 
 ### x86_64 (`x86_64/`)
@@ -62,10 +63,10 @@ All gates recorded **zero failures and zero skipped tests**.
   `QA_SKIP_IMAGE_PIN=1` (the lock file pins the arm64 image; the x86_64 image
   is a fresh `tugraph/tugraph-compile-centos7:latest` pull). The clean build
   finished successfully (`REMOTE_BUILD_RC=0`), and the incremental rebuilds
-  for the review-fix commits (including `liblgraph_client_python.so`) also
-  finished successfully.
-- Evidence directories: `x86_64/unit-o51i4886`, `x86_64/smoke-ww1alwg0`,
-  `x86_64/ha-y9t4txwc`, `x86_64/clients-bhngvjzg`; raw logs
+  for the review-fix commits (including `liblgraph_client_python.so` and
+  `liblgraph_client_cpp_rpc.so`) also finished successfully.
+- Evidence directories: `x86_64/unit-7vzt091z`, `x86_64/smoke-ih4zl667`,
+  `x86_64/ha-r9c8ehe4`, `x86_64/clients-djnil_qt`; raw logs
   `x86_64/ha-chaos.log` and `x86_64/asof-golden.log`.
 
 ### Common notes

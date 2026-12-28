@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="126" failures="0" disabled="0" errors="0" time="11.919" timestamp="2026-12-28T11:31:31.973" name="AllTests">
+  <testsuite name="TestClusterMetaStore" tests="9" failures="0" disabled="0" skipped="0" errors="0" time="0.131" timestamp="2026-12-28T11:31:31.973">
+    <testcase name="BasicCrud" file="test/test_cluster_meta_store.cpp" line="56" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:31.973" classname="TestClusterMetaStore" />
+    <testcase name="VersionMonotonic" file="test/test_cluster_meta_store.cpp" line="185" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:31.975" classname="TestClusterMetaStore" />
+    <testcase name="StagingIsolationAndRollback" file="test/test_cluster_meta_store.cpp" line="218" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:31.975" classname="TestClusterMetaStore" />
+    <testcase name="ConcurrentReaderSeesCommittedOnly" file="test/test_cluster_meta_store.cpp" line="275" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:31.976" classname="TestClusterMetaStore" />
+    <testcase name="UniqueIdIsImmutableAcrossReload" file="test/test_cluster_meta_store.cpp" line="318" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:31.976" classname="TestClusterMetaStore" />
+    <testcase name="MemoryFootprintIsCompact" file="test/test_cluster_meta_store.cpp" line="364" status="run" result="completed" time="0.022" timestamp="2026-12-28T11:31:31.977" classname="TestClusterMetaStore" />
+    <testcase name="StagedBatchesAreTransactionOwned" file="test/test_cluster_meta_store.cpp" line="404" status="run" result="completed" time="0.104" timestamp="2026-12-28T11:31:31.999" classname="TestClusterMetaStore" />
+    <testcase name="ShardStatePublishesFullDescriptor" file="test/test_cluster_meta_store.cpp" line="445" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.104" classname="TestClusterMetaStore" />
+    <testcase name="RecreateAllocatesFreshUid" file="test/test_cluster_meta_store.cpp" line="503" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.104" classname="TestClusterMetaStore" />
+  </testsuite>
+  <testsuite name="TestShardManager" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="0.002" timestamp="2026-12-28T11:31:32.105">
+    <testcase name="RegistrationValidation" file="test/test_shard_manager.cpp" line="45" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.105" classname="TestShardManager" />
+    <testcase name="HealthTracksHeartbeat" file="test/test_shard_manager.cpp" line="86" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.105" classname="TestShardManager" />
+    <testcase name="PickShardLeastGraphCount" file="test/test_shard_manager.cpp" line="121" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.105" classname="TestShardManager" />
+    <testcase name="PickShardRoundRobin" file="test/test_shard_manager.cpp" line="192" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.106" classname="TestShardManager" />
+    <testcase name="PickShardWeightedLeastLoad" file="test/test_shard_manager.cpp" line="224" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.106" classname="TestShardManager" />
+    <testcase name="DeregisterRefusedWhileGraphsRemain" file="test/test_shard_manager.cpp" line="274" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.106" classname="TestShardManager" />
+    <testcase name="StrategyListingRoundTrip" file="test/test_shard_manager.cpp" line="313" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.107" classname="TestShardManager" />
+  </testsuite>
+  <testsuite name="TestRouter" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="0.002" timestamp="2026-12-28T11:31:32.107">
+    <testcase name="ResolveUnknownAndActive" file="test/test_router.cpp" line="81" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.107" classname="TestRouter" />
+    <testcase name="CacheHitAndTtl" file="test/test_router.cpp" line="111" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.107" classname="TestRouter" />
+    <testcase name="ValidateDetectsStalePlacement" file="test/test_router.cpp" line="133" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.107" classname="TestRouter" />
+    <testcase name="UnhealthyShardNotRouted" file="test/test_router.cpp" line="168" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.108" classname="TestRouter" />
+    <testcase name="EndpointFallbackWhenLocatorEmpty" file="test/test_router.cpp" line="186" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.108" classname="TestRouter" />
+    <testcase name="CacheIsBounded" file="test/test_router.cpp" line="203" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.108" classname="TestRouter" />
+    <testcase name="CacheInvalidatedByRecreate" file="test/test_router.cpp" line="227" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.108" classname="TestRouter" />
+    <testcase name="CacheInvalidatedByShardChange" file="test/test_router.cpp" line="271" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.109" classname="TestRouter" />
+  </testsuite>
+  <testsuite name="TestClusterControl" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="0.002" timestamp="2026-12-28T11:31:32.109">
+    <testcase name="CreatePlaceResolveFence" file="test/test_cluster_control.cpp" line="79" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.109" classname="TestClusterControl" />
+    <testcase name="ForwardedWriteIsFencedByTheReceiver" file="test/test_cluster_control.cpp" line="176" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.109" classname="TestClusterControl" />
+    <testcase name="ListGraphsOnShard" file="test/test_cluster_control.cpp" line="234" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.110" classname="TestClusterControl" />
+    <testcase name="BatchSeesOwnWritesForValidation" file="test/test_cluster_control.cpp" line="273" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.110" classname="TestClusterControl" />
+    <testcase name="MoveLifecycle" file="test/test_cluster_control.cpp" line="305" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.110" classname="TestClusterControl" />
+    <testcase name="RecreateRetiresOldIncarnation" file="test/test_cluster_control.cpp" line="427" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.111" classname="TestClusterControl" />
+    <testcase name="FenceRejectsStaleFutureWrongShardAndNonActive" file="test/test_cluster_control.cpp" line="495" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.111" classname="TestClusterControl" />
+    <testcase name="MoveCompletionIsAttemptBound" file="test/test_cluster_control.cpp" line="562" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.111" classname="TestClusterControl" />
+  </testsuite>
+  <testsuite name="TestMigrationManager" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.001" timestamp="2026-12-28T11:31:32.111">
+    <testcase name="FullLifecycleAndValidation" file="test/test_migration_manager.cpp" line="40" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.111" classname="TestMigrationManager" />
+    <testcase name="CancelFailRollbackAndPersistence" file="test/test_migration_manager.cpp" line="104" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.112" classname="TestMigrationManager" />
+    <testcase name="ProgressAndFailureAccounting" file="test/test_migration_manager.cpp" line="184" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.112" classname="TestMigrationManager" />
+    <testcase name="AttemptBindingAndAllocatorSurvivesPrune" file="test/test_migration_manager.cpp" line="226" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.113" classname="TestMigrationManager" />
+    <testcase name="PlanRebalanceMoves" file="test/test_migration_manager.cpp" line="340" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.113" classname="TestMigrationManager" />
+    <testcase name="AbortLeavesNoVisibleMigration" file="test/test_migration_manager.cpp" line="395" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.113" classname="TestMigrationManager" />
+  </testsuite>
+  <testsuite name="TestRequestRouter" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.001" timestamp="2026-12-28T11:31:32.113">
+    <testcase name="UnknownAndNotActive" file="test/test_request_router.cpp" line="133" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.113" classname="TestRequestRouter" />
+    <testcase name="LocalHandledAndRemoteForwarded" file="test/test_request_router.cpp" line="152" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.114" classname="TestRequestRouter" />
+    <testcase name="StaleCallerRejectedBeforeForward" file="test/test_request_router.cpp" line="173" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.114" classname="TestRequestRouter" />
+    <testcase name="RecreatedIncarnationAndFutureEpochRejected" file="test/test_request_router.cpp" line="214" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.114" classname="TestRequestRouter" />
+    <testcase name="ForwardErrorSurfaced" file="test/test_request_router.cpp" line="256" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.114" classname="TestRequestRouter" />
+    <testcase name="UnhealthyShardNotRouted" file="test/test_request_router.cpp" line="273" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.115" classname="TestRequestRouter" />
+  </testsuite>
+  <testsuite name="TestGalaxy" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0.004" timestamp="2026-12-28T11:31:32.115">
+    <testcase name="OpenGraphAdmissionBound" file="test/test_galaxy.cpp" line="781" status="run" result="completed" time="0.004" timestamp="2026-12-28T11:31:32.115" classname="TestGalaxy" />
+  </testsuite>
+  <testsuite name="TestSeriesEncoding" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="0.051" timestamp="2026-12-28T11:31:32.119">
+    <testcase name="BitStreamRoundTrip" file="test/test_series_encoding.cpp" line="113" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.119" classname="TestSeriesEncoding" />
+    <testcase name="ZigZagAndVarint" file="test/test_series_encoding.cpp" line="162" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.119" classname="TestSeriesEncoding" />
+    <testcase name="NullBitmapRoundTrip" file="test/test_series_encoding.cpp" line="198" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.119" classname="TestSeriesEncoding" />
+    <testcase name="TimestampColumn" file="test/test_series_encoding.cpp" line="223" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.119" classname="TestSeriesEncoding" />
+    <testcase name="DoubleColumn" file="test/test_series_encoding.cpp" line="275" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.119" classname="TestSeriesEncoding" />
+    <testcase name="Int64Column" file="test/test_series_encoding.cpp" line="337" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.120" classname="TestSeriesEncoding" />
+    <testcase name="RejectsTruncatedAndMismatchedInput" file="test/test_series_encoding.cpp" line="377" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.120" classname="TestSeriesEncoding" />
+    <testcase name="FuzzRoundTripIsByteStable" file="test/test_series_encoding.cpp" line="439" status="run" result="completed" time="0.05" timestamp="2026-12-28T11:31:32.120" classname="TestSeriesEncoding" />
+  </testsuite>
+  <testsuite name="TestSeriesStore" tests="27" failures="0" disabled="0" skipped="0" errors="0" time="0.17" timestamp="2026-12-28T11:31:32.171">
+    <testcase name="KeyLayoutAndOrdering" file="test/test_series_store.cpp" line="130" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.171" classname="TestSeriesStore" />
+    <testcase name="AppendsCorrectsAndReads" file="test/test_series_store.cpp" line="170" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.171" classname="TestSeriesStore" />
+    <testcase name="OutOfOrderInsertsKeepOneBucketOrdered" file="test/test_series_store.cpp" line="221" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.171" classname="TestSeriesStore" />
+    <testcase name="SplitsWhenPointCapIsReached" file="test/test_series_store.cpp" line="247" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.171" classname="TestSeriesStore" />
+    <testcase name="SplitsWhenByteCapIsReached" file="test/test_series_store.cpp" line="301" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.172" classname="TestSeriesStore" />
+    <testcase name="SpanCapStartsNewBuckets" file="test/test_series_store.cpp" line="331" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.172" classname="TestSeriesStore" />
+    <testcase name="RangeBoundsAreInclusiveAndClamped" file="test/test_series_store.cpp" line="351" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.172" classname="TestSeriesStore" />
+    <testcase name="AsOfReturnsFloorPointWithOneBucketDecode" file="test/test_series_store.cpp" line="405" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.172" classname="TestSeriesStore" />
+    <testcase name="AsOfHandlesPreEpochTimestamps" file="test/test_series_store.cpp" line="472" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.172" classname="TestSeriesStore" />
+    <testcase name="AsOfRejectsKeyHeaderMismatchAndPartialMeasures" file="test/test_series_store.cpp" line="500" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.173" classname="TestSeriesStore" />
+    <testcase name="AsOfRejectsCrossKindForgedKey" file="test/test_series_store.cpp" line="538" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.173" classname="TestSeriesStore" />
+    <testcase name="NullMeasuresRoundTrip" file="test/test_series_store.cpp" line="571" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.173" classname="TestSeriesStore" />
+    <testcase name="ElementsAndFieldsAreIsolated" file="test/test_series_store.cpp" line="600" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.173" classname="TestSeriesStore" />
+    <testcase name="AbortLeavesNoResidue" file="test/test_series_store.cpp" line="649" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.173" classname="TestSeriesStore" />
+    <testcase name="DataSurvivesReopenAndClose" file="test/test_series_store.cpp" line="673" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.174" classname="TestSeriesStore" />
+    <testcase name="LegacyNonFiniteBytesStillDecode" file="test/test_series_store.cpp" line="702" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.174" classname="TestSeriesStore" />
+    <testcase name="RejectsMalformedBuckets" file="test/test_series_store.cpp" line="748" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.174" classname="TestSeriesStore" />
+    <testcase name="EncodingRejectsInconsistentBuckets" file="test/test_series_store.cpp" line="813" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.174" classname="TestSeriesStore" />
+    <testcase name="AdversarialBucketMutationsNeverCrash" file="test/test_series_store.cpp" line="865" status="run" result="completed" time="0.146" timestamp="2026-12-28T11:31:32.174" classname="TestSeriesStore" />
+    <testcase name="FailedSplitLeavesStoredBucketsUntouched" file="test/test_series_store.cpp" line="958" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.321" classname="TestSeriesStore" />
+    <testcase name="BatchMatchesSequentialAscendingBytes" file="test/test_series_store.cpp" line="1036" status="run" result="completed" time="0.018" timestamp="2026-12-28T11:31:32.321" classname="TestSeriesStore" />
+    <testcase name="BatchByteCapKeepsPointsAndCap" file="test/test_series_store.cpp" line="1094" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.340" classname="TestSeriesStore" />
+    <testcase name="BatchIsOrderIndependent" file="test/test_series_store.cpp" line="1132" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.341" classname="TestSeriesStore" />
+    <testcase name="BatchStatsAndLastWinsDuplicates" file="test/test_series_store.cpp" line="1164" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.341" classname="TestSeriesStore" />
+    <testcase name="BatchRejectsInvalidPointsBeforeWriting" file="test/test_series_store.cpp" line="1204" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.341" classname="TestSeriesStore" />
+    <testcase name="BatchDecodesEachBucketOnce" file="test/test_series_store.cpp" line="1248" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.341" classname="TestSeriesStore" />
+    <testcase name="BatchFailedByteCapAbortKeepsOriginalData" file="test/test_series_store.cpp" line="1285" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.341" classname="TestSeriesStore" />
+  </testsuite>
+  <testsuite name="TestSeriesTransaction" tests="32" failures="0" disabled="0" skipped="0" errors="0" time="11.539" timestamp="2026-12-28T11:31:32.342">
+    <testcase name="PointsRoundTripAndCorrectThroughTheTransaction" file="test/test_series_transaction.cpp" line="87" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.342" classname="TestSeriesTransaction" />
+    <testcase name="SeriesSurvivesCommitAndReopen" file="test/test_series_transaction.cpp" line="138" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.342" classname="TestSeriesTransaction" />
+    <testcase name="DeletingAVertexDropsItsBuckets" file="test/test_series_transaction.cpp" line="169" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.343" classname="TestSeriesTransaction" />
+    <testcase name="ClearSeriesAndRefuseOrdinaryWrites" file="test/test_series_transaction.cpp" line="200" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.344" classname="TestSeriesTransaction" />
+    <testcase name="DeletingASeriesFieldLeavesSiblingSeriesIntact" file="test/test_series_transaction.cpp" line="273" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.345" classname="TestSeriesTransaction" />
+    <testcase name="DeletingAPrecedingFieldMigratesSurvivingSeries" file="test/test_series_transaction.cpp" line="311" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.346" classname="TestSeriesTransaction" />
+    <testcase name="RedefiningSeriesMeasuresIsRejected" file="test/test_series_transaction.cpp" line="344" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.346" classname="TestSeriesTransaction" />
+    <testcase name="DropAllVertexClearsSeries" file="test/test_series_transaction.cpp" line="375" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.347" classname="TestSeriesTransaction" />
+    <testcase name="DelLabelClearsSeries" file="test/test_series_transaction.cpp" line="395" status="run" result="completed" time="0.007" timestamp="2026-12-28T11:31:32.348" classname="TestSeriesTransaction" />
+    <testcase name="DeletingAVertexCleansIncidentEdgeSeries" file="test/test_series_transaction.cpp" line="416" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.355" classname="TestSeriesTransaction" />
+    <testcase name="NarrowLookupsDoNotScanUnrelatedHistory" file="test/test_series_transaction.cpp" line="455" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.356" classname="TestSeriesTransaction" />
+    <testcase name="AsOfReadsLatestPointAtOrBefore" file="test/test_series_transaction.cpp" line="523" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.356" classname="TestSeriesTransaction" />
+    <testcase name="EdgeSeriesRoundTripCorrectAndClear" file="test/test_series_transaction.cpp" line="579" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.357" classname="TestSeriesTransaction" />
+    <testcase name="RepeatUpsertIsByteIdentical" file="test/test_series_transaction.cpp" line="633" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.358" classname="TestSeriesTransaction" />
+    <testcase name="BatchSetterMatchesSequentialLayout" file="test/test_series_transaction.cpp" line="679" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.358" classname="TestSeriesTransaction" />
+    <testcase name="BatchSetterGuardsMirrorSinglePoint" file="test/test_series_transaction.cpp" line="735" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.359" classname="TestSeriesTransaction" />
+    <testcase name="ByteCapFailureAfterBucketWriteAbortsWholeBatch" file="test/test_series_transaction.cpp" line="793" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.359" classname="TestSeriesTransaction" />
+    <testcase name="EdgeBatchSetterRoundTrip" file="test/test_series_transaction.cpp" line="868" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.360" classname="TestSeriesTransaction" />
+    <testcase name="AddingFixedFieldThatWouldShiftSeriesIdsIsRejected" file="test/test_series_transaction.cpp" line="917" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.360" classname="TestSeriesTransaction" />
+    <testcase name="OrdinaryFieldCannotGainTheSeriesModifier" file="test/test_series_transaction.cpp" line="965" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.362" classname="TestSeriesTransaction" />
+    <testcase name="FastAlterAddSeriesFieldSurvivesReopen" file="test/test_series_transaction.cpp" line="984" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.362" classname="TestSeriesTransaction" />
+    <testcase name="DatabaseWithoutSeriesGainsItOnUpgrade" file="test/test_series_transaction.cpp" line="1020" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.363" classname="TestSeriesTransaction" />
+    <testcase name="OutOfDateTimeRangeTimestampsAreRejected" file="test/test_series_transaction.cpp" line="1074" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.364" classname="TestSeriesTransaction" />
+    <testcase name="NonFiniteDoublesAreRejectedAtWrite" file="test/test_series_transaction.cpp" line="1107" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:32.365" classname="TestSeriesTransaction" />
+    <testcase name="PreSeriesReleaseFixtureUpgradesCleanly" file="test/test_series_transaction.cpp" line="1142" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.366" classname="TestSeriesTransaction" />
+    <testcase name="ConcurrentReadersShareTheStoreSafely" file="test/test_series_transaction.cpp" line="1203" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.367" classname="TestSeriesTransaction" />
+    <testcase name="ConcurrentReadersAndWriterOverlap" file="test/test_series_transaction.cpp" line="1243" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.368" classname="TestSeriesTransaction" />
+    <testcase name="EightConcurrentWritersOnDistinctSeries" file="test/test_series_transaction.cpp" line="1322" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.369" classname="TestSeriesTransaction" />
+    <testcase name="SameSeriesContentionRetriesToFullCoverage" file="test/test_series_transaction.cpp" line="1377" status="run" result="completed" time="0.001" timestamp="2026-12-28T11:31:32.371" classname="TestSeriesTransaction" />
+    <testcase name="RealisticOhlcvWorkload" file="test/test_series_transaction.cpp" line="1446" status="run" result="completed" time="11.498" timestamp="2026-12-28T11:31:32.373" classname="TestSeriesTransaction" />
+    <testcase name="OpenReadSurvivesConcurrentCommit" file="test/test_series_transaction.cpp" line="1506" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.874" classname="TestSeriesTransaction" />
+    <testcase name="MutatingProcedureCallsWithReturnClassifyAsWrites" file="test/test_series_transaction.cpp" line="1562" status="run" result="completed" time="0.005" timestamp="2026-12-28T11:31:43.875" classname="TestSeriesTransaction" />
+  </testsuite>
+  <testsuite name="TestSeriesBolt" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.011" timestamp="2026-12-28T11:31:43.881">
+    <testcase name="SeriesScalarsReachBoltAsBoltNatives" file="test/test_series_bolt.cpp" line="146" status="run" result="completed" time="0.008" timestamp="2026-12-28T11:31:43.881" classname="TestSeriesBolt" />
+    <testcase name="BoltScalarsNullsAndBoundaries" file="test/test_series_bolt.cpp" line="232" status="run" result="completed" time="0.003" timestamp="2026-12-28T11:31:43.889" classname="TestSeriesBolt" />
+  </testsuite>
+  <testsuite name="TestSchemaTest/TestSchema" tests="12" failures="0" disabled="0" skipped="0" errors="0" time="0" timestamp="2026-12-28T11:31:43.892">
+    <testcase name="SeriesFieldRoundTripsThroughSchema/0" value_param="true" file="test/test_schema.cpp" line="234" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="SeriesFieldRoundTripsThroughSchema/1" value_param="false" file="test/test_schema.cpp" line="234" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="SeriesInfoIsOnlyWrittenWhenASeriesExists/0" value_param="true" file="test/test_schema.cpp" line="262" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="SeriesInfoIsOnlyWrittenWhenASeriesExists/1" value_param="false" file="test/test_schema.cpp" line="262" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="NullDefaultSeriesFlagIsStrippedOnLoad/0" value_param="true" file="test/test_schema.cpp" line="282" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="NullDefaultSeriesFlagIsStrippedOnLoad/1" value_param="false" file="test/test_schema.cpp" line="282" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="RejectsInvalidSeriesFields/0" value_param="true" file="test/test_schema.cpp" line="296" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.892" classname="TestSchemaTest/TestSchema" />
+    <testcase name="RejectsInvalidSeriesFields/1" value_param="false" file="test/test_schema.cpp" line="296" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.893" classname="TestSchemaTest/TestSchema" />
+    <testcase name="RejectsAnIndexOnASeriesField/0" value_param="true" file="test/test_schema.cpp" line="365" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.893" classname="TestSchemaTest/TestSchema" />
+    <testcase name="RejectsAnIndexOnASeriesField/1" value_param="false" file="test/test_schema.cpp" line="365" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.893" classname="TestSchemaTest/TestSchema" />
+    <testcase name="SeriesModifierIsInvisibleToTheRecord/0" value_param="true" file="test/test_schema.cpp" line="379" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.893" classname="TestSchemaTest/TestSchema" />
+    <testcase name="SeriesModifierIsInvisibleToTheRecord/1" value_param="false" file="test/test_schema.cpp" line="379" status="run" result="completed" time="0" timestamp="2026-12-28T11:31:43.893" classname="TestSchemaTest/TestSchema" />
+  </testsuite>
+</testsuites>
