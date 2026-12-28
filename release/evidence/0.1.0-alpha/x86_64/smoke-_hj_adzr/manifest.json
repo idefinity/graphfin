@@ -1,0 +1,33 @@
+{
+  "suite": "smoke",
+  "source": {
+    "commit": "0b5608a49233c9942d7fbaca79293ea968360df3",
+    "dirty": {}
+  },
+  "started_epoch": 1798455595.0679545,
+  "image_id": "sha256:c12b32921ea70265f3ca3a03343cd31553ef88afe5960b1805a683b91ce6d2f7",
+  "memory_limit": "6g",
+  "status": "PASSED",
+  "binaries": {
+    "lgraph_server": "06ef6e1521725cb6ebcfb34068703dee4d985a9d49edeac9adbe7e0acfc584de",
+    "liblgraph.so": "690a3d2ee77032c8fbb2e82ada1bc306d98bc51535be247059e85ce7892a2e1b",
+    "liblgraph_client_python.so": "811fa8d4fa32dfe4f823264a8f3b37d21c99eb58cf5bf9374c18f15d126befb0"
+  },
+  "cmake_cache_sha256": "814f395136c394619e470193e2bcbcbed4cc98b186e01125251e01ce6ff81237",
+  "command": [
+    "/usr/local/bin/python3",
+    "-m",
+    "pytest",
+    "/tmp/merge-gate-xjtto7eg/repo/test/integration/test_merge_series.py",
+    "-v",
+    "-rs",
+    "--basetemp=/tmp/merge-gate-xjtto7eg/pytest",
+    "--junitxml=/results/smoke-_hj_adzr/results.xml"
+  ],
+  "returncode": 0,
+  "tests": 4,
+  "failures": 0,
+  "skipped": 0,
+  "assertion_failures": 0,
+  "finished_epoch": 1798455605.936107
+}

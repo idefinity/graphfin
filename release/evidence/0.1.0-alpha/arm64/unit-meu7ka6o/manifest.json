@@ -1,0 +1,27 @@
+{
+  "suite": "unit",
+  "source": {
+    "commit": "0b5608a49233c9942d7fbaca79293ea968360df3",
+    "dirty": {}
+  },
+  "started_epoch": 1798448485.2100956,
+  "image_id": "sha256:7eb2a3d05d32659190b5f696a4e103e29fbb0c8d0efaeb3aad3b88a83b8481be",
+  "memory_limit": "6g",
+  "status": "PASSED",
+  "binaries": {
+    "unit_test": "cf88bf11b77183174729f3c5edb21a97f7e69b5971eedbe42e114996523b9eb6",
+    "liblgraph.so": "ad17ef347b2eb6a86aa7de79fbfc3267f351327b2ec59a02e1eb84b6acf71685"
+  },
+  "cmake_cache_sha256": "de99b8e1ce088d70647dabf79eade47c2e9954caac9dda435997d87895418e65",
+  "command": [
+    "/tmp/merge-gate-uz2swz57/repo/build/output/unit_test",
+    "--gtest_filter=TestSeries*:*Series*:TestCluster*:*Router*:TestShardManager*:TestMigrationManager*:TestGalaxy.OpenGraphAdmissionBound",
+    "--gtest_output=xml:/results/unit-meu7ka6o/results.xml"
+  ],
+  "returncode": 0,
+  "tests": 126,
+  "failures": 0,
+  "skipped": 0,
+  "assertion_failures": 0,
+  "finished_epoch": 1798448501.026814
+}
