@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.6.9, pytest-7.0.1, pluggy-1.0.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/merge-gate-8199wuq2/repo
+plugins: anyio-3.6.2
+collecting ... collected 2 items
+
+../../test/integration/test_merge_series_ha.py::test_series_reconciles_on_every_replica_after_leader_loss[Issuer-SUPPLIES] PASSED [ 50%]
+../../test/integration/test_merge_series_ha.py::test_series_reconciles_on_every_replica_after_leader_loss[Sensor-FEEDS] PASSED [100%]rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R1][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R2][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R3][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43031 yet, server_id=66 [R1][E112]Not connected to 127.0.0.1:43031 yet, server_id=66 [R2][E112]Not connected to 127.0.0.1:43031 yet, server_id=66 [R3][E112]Not connected to 127.0.0.1:43031 yet, server_id=66
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R1][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R2][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212 [R3][E112]Not connected to 127.0.0.1:36301 yet, server_id=206158430212
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R1][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R2][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R3][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44247 yet, server_id=140 [R1][E112]Not connected to 127.0.0.1:44247 yet, server_id=140 [R2][E112]Not connected to 127.0.0.1:44247 yet, server_id=140 [R3][E112]Not connected to 127.0.0.1:44247 yet, server_id=140
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R1][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R2][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286 [R3][E112]Not connected to 127.0.0.1:40005 yet, server_id=206158430286
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+
+
+------------- generated xml file: /results/ha-y9t4txwc/results.xml -------------
+============================== 2 passed in 29.89s ==============================

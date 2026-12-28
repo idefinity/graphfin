@@ -1,0 +1,3031 @@
+[20261228 11:19:30.941228 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:201] 
+**********************************************************************
+*                 GraphFin Graph Database v4.5.2                     *
+*                                                                    *
+*    Copyright(C) 2018-2023 Ant Group. All rights reserved.          *
+*                                                                    *
+**********************************************************************
+Server is configured with the following parameters:
+  Backup log enable:                   0
+  DB directory:                        /tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source
+  HA enable:                           0
+  HTTP port:                           40897
+  HTTP web dir:                        /tmp/merge-gate-hinjscf9/repo/build/output/resource
+  RPC enable:                          1
+  RPC port:                            44365
+  SSL enable:                          0
+  Whether the token is unlimited:      0
+  audit log enable:                    0
+  bind host:                           127.0.0.1
+  bolt port:                           40199
+  bolt raft logstore path:             ""
+  bolt raft node id:                   0
+  bolt raft port:                      0
+  disable auth:                        0
+  durable:                             0
+  lmdb notls:                          1
+  log dir:                             ""
+  log verbose:                         2
+  max open graphs:                     2
+  monitor host:                        ""
+  number of bolt io threads:           1
+  optimistic transaction:              0
+  reset admin password if you forget:  0
+  subprocess idle limit:               600
+  thread limit:                        0
+[20261228 11:19:30.941372 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:221] Open-graph cache estimate: 2 graphs x (61440 B refcount[padded] + 540000 B env) = 1 MiB
+[20261228 11:19:30.941393 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:233] Core dump file limit size, soft limit: 18446744073709551615, hard limit: 18446744073709551615
+[20261228 11:19:30.941435 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:239] Core dump file path: |/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E
+
+[20261228 11:19:30.941645 0x000072c75128ea40 DEBUG src/core/audit_logger.h:224] VertexIndex of audit log : 0
+[20261228 11:19:30.951706 0x000072c75128ea40 INFO  src/server/lgraph_server.h:77] [StateMachine] Builtin services are disabled according to ServerOptions.has_builtin_services
+[20261228 11:19:30.952427 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:342] Listening for RPC on port 44365
+[20261228 11:19:30.954314 0x000072c75128ea40 DEBUG src/db/galaxy.cpp:594] Loading DB state from disk
+[20261228 11:19:30.960447 0x000072c75128ea40 INFO  src/restful/server/rest_server.cpp:476] Listening for REST on port 40897
+[20261228 11:19:30.961030 0x000072c6e79ff700 INFO  src/server/bolt_server.cpp:37] bolt server run
+[20261228 11:19:30.961162 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:409] Server started.
+[20261228 11:19:31.004945 0x000072c743bff700 DEBUG src/server/state_machine.cpp:313] Apply a acl request.
+[20261228 11:19:31.017939 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.018136 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL dbms.ha.clusterInfo()
+[20261228 11:19:31.018259 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.018282 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                dbms.ha.clusterInfo,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.018324 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.018380 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [dbms.ha.clusterInfo]
+
+[20261228 11:19:31.018400 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.018416 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.ha.clusterInfo]
+
+[20261228 11:19:31.018526 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.ha.clusterInfo]
+
+[20261228 11:19:31.018562 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.ha.clusterInfo]
+
+[20261228 11:19:31.018580 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.018969 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.04355812e-3, res=BAD_REQUEST, query=[CALL dbms.ha.clusterInfo()]
+[20261228 11:19:31.024083 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.024270 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL dbms.graph.createGraph('snap_0', 'qa test graph', 1)
+[20261228 11:19:31.024514 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.024540 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                dbms.graph.createGraph,
+              ),
+              args = [
+                VString(
+                  val = snap_0,
+                ),
+                VString(
+                  val = qa test graph,
+                ),
+                VInt(
+                  val = 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.024564 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.024589 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.024607 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.024622 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.024675 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.024708 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.024726 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.026052 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.026083 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.026118 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=2.04133987e-3, res=SUCCESS, query=[CALL dbms.graph.createGraph('snap_0', 'qa test graph', 1)]
+[20261228 11:19:31.030710 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.030942 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)
+[20261228 11:19:31.031254 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.031283 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createVertexLabel,
+              ),
+              args = [
+                VString(
+                  val = Issuer,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = INT64,
+                ),
+                VBool(
+                  val = 0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.031312 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.031336 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.031354 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.031369 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.031435 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.031472 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.031491 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.032138 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.032183 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.032212 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.51014328e-3, res=SUCCESS, query=[CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)]
+[20261228 11:19:31.032943 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.033116 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeLabel('SUPPLIES', '[]')
+[20261228 11:19:31.033286 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.033311 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createEdgeLabel,
+              ),
+              args = [
+                VString(
+                  val = SUPPLIES,
+                ),
+                VString(
+                  val = [],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.033331 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.033354 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.033383 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.033399 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.033467 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.033504 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.033523 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.034077 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.034107 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.034133 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.19376182e-3, res=SUCCESS, query=[CALL db.createEdgeLabel('SUPPLIES', '[]')]
+[20261228 11:19:31.046381 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.046736 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field
+[20261228 11:19:31.048338 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.048371 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createSeriesField,
+                        ),
+                        args = [
+                          VString(
+[20261228 11:19:31.048402 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.048443 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.048464 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.048480 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.048550 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.048602 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.048634 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.048746 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Issuer].
+[20261228 11:19:31.048812 0x000072c7469ff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.049194 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.049228 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.049246 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.049466 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.049490 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"samples"}]
+[20261228 11:19:31.049603 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=3.22866439e-3, res=SUCCESS, query=[CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field]
+[20261228 11:19:31.050885 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.051122 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field
+[20261228 11:19:31.051872 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.051896 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createEdgeSeriesField,
+                        ),
+                        args = [
+                          VStr
+[20261228 11:19:31.051926 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.051958 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.051976 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.051989 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.052054 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.052096 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.052123 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.052203 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [SUPPLIES].
+[20261228 11:19:31.052238 0x000072c743bff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.052507 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.052527 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.052541 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.052651 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.052670 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"weights"}]
+[20261228 11:19:31.052725 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.84440612e-3, res=SUCCESS, query=[CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field]
+[20261228 11:19:31.055676 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.055874 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CREATE (a:Issuer {id:1}), (b:Issuer {id:2})
+[20261228 11:19:31.056125 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.056155 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          modify_stmts = [
+            InsertStatement(
+              paths = [
+                PathChain(
+                  head = Node(
+                    filler = ElementFiller(
+                      v = (
+                        a,
+                      ),
+                      label = (
+                        SingleLabel(
+                          label = Issuer,
+                        ),
+                      ),
+                      element_predicate = [
+                        (
+                          properties = [
+                            (
+                              tuple<0> = id,
+                              tuple<1> = VInt(
+                                val = 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+       
+[20261228 11:19:31.056228 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.056262 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.056277 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.056290 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.056343 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.056377 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.056393 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.056630 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.056652 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 2 vertices, created 0 edges."}]
+[20261228 11:19:31.056707 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.03878974e-3, res=SUCCESS, query=[CREATE (a:Issuer {id:1}), (b:Issuer {id:2})]
+[20261228 11:19:31.060241 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.060473 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)
+[20261228 11:19:31.060778 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.060804 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          query_stmts = [
+            MatchStatement(
+              graph_pattern = GraphPattern(
+                path_patterns = [
+                  PathPattern(
+                    chains = [
+                      PathChain(
+                        head = Node(
+                          filler = ElementFiller(
+                            v = (
+                              a,
+                            ),
+                            label = (
+                              SingleLabel(
+                                label = Issuer,
+                              ),
+                            ),
+                            element_predicate = [
+                              (
+                                properties = [
+                                  (
+                                    tuple<0> = id,
+                                    tuple<1> = VInt(
+                     
+[20261228 11:19:31.060873 0x000072c743bff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.060897 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.060940 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.060959 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.060972 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.061051 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.061097 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.061115 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.061373 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.061394 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 0 vertices, created 1 edges."}]
+[20261228 11:19:31.061453 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.21808052e-3, res=SUCCESS, query=[MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)]
+[20261228 11:19:31.063991 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.064274 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:102.0, qty:2}) YIELD written RETURN written
+[20261228 11:19:31.065017 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.065057 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.065119 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.065169 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.065189 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.065203 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.065257 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.065298 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.065316 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.065536 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.065556 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.065590 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.60503387e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:102.0, qty:2}) YIELD written RETURN written]
+[20261228 11:19:31.066452 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.066727 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:100.0, qty:0}) YIELD written RETURN written
+[20261228 11:19:31.067505 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.067536 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.067597 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.067646 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.067667 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.067680 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.067734 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.067778 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.067797 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.067946 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.067967 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.067999 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.55234336e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:100.0, qty:0}) YIELD written RETURN written]
+[20261228 11:19:31.068661 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.068911 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:101.0}) YIELD written RETURN written
+[20261228 11:19:31.069568 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.069601 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.069661 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.069709 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.069729 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.069742 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.069796 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.069836 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.069854 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.070063 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.070086 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.070119 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.4629364e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:101.0}) YIELD written RETURN written]
+[20261228 11:19:31.071550 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.071811 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:100}) YIELD written RETURN written
+[20261228 11:19:31.072415 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.072445 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.072512 0x000072c743bff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.072541 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.072584 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.072613 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.072633 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.072646 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.072703 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.072748 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.072767 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.072938 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.072958 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.072993 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.44910812e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:100}) YIELD written RETURN written]
+[20261228 11:19:31.073600 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.073743 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL dbms.graph.createGraph('snap_1', 'qa test graph', 1)
+[20261228 11:19:31.073937 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.073959 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                dbms.graph.createGraph,
+              ),
+              args = [
+                VString(
+                  val = snap_1,
+                ),
+                VString(
+                  val = qa test graph,
+                ),
+                VInt(
+                  val = 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.073978 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.073998 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.074013 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.074043 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.074106 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.074138 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.074154 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.075173 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.075197 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.075219 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.6233921e-3, res=SUCCESS, query=[CALL dbms.graph.createGraph('snap_1', 'qa test graph', 1)]
+[20261228 11:19:31.076776 0x000072c743bff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.079060 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.079244 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)
+[20261228 11:19:31.079452 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.079470 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createVertexLabel,
+              ),
+              args = [
+                VString(
+                  val = Issuer,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = INT64,
+                ),
+                VBool(
+                  val = 0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.079492 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.079518 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.079532 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.079543 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.079590 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.079618 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.079631 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.079975 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.079993 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.080011 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=9.58681106e-4, res=SUCCESS, query=[CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)]
+[20261228 11:19:31.080631 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.080738 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeLabel('SUPPLIES', '[]')
+[20261228 11:19:31.080852 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.080869 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createEdgeLabel,
+              ),
+              args = [
+                VString(
+                  val = SUPPLIES,
+                ),
+                VString(
+                  val = [],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.080884 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.080901 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.080913 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.080923 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.080969 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.080996 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.081009 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.081409 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.081444 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.081462 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=8.34941864e-4, res=SUCCESS, query=[CALL db.createEdgeLabel('SUPPLIES', '[]')]
+[20261228 11:19:31.082279 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.082521 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field
+[20261228 11:19:31.083622 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.083644 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createSeriesField,
+                        ),
+                        args = [
+                          VString(
+[20261228 11:19:31.083665 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.083692 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.083707 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.083717 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.083764 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.083799 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.083813 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.083883 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Issuer].
+[20261228 11:19:31.083913 0x000072c743bff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.084204 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.084228 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.084240 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.084386 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.084402 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"samples"}]
+[20261228 11:19:31.084448 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=2.17318534e-3, res=SUCCESS, query=[CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field]
+[20261228 11:19:31.085117 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.085309 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field
+[20261228 11:19:31.085911 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.085929 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createEdgeSeriesField,
+                        ),
+                        args = [
+                          VStr
+[20261228 11:19:31.085950 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.085977 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.085992 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.086003 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.086075 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.086112 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.086127 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.086193 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [SUPPLIES].
+[20261228 11:19:31.086221 0x000072c7469ff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.086443 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.086459 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.086471 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.086597 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.086613 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"weights"}]
+[20261228 11:19:31.086658 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.54495239e-3, res=SUCCESS, query=[CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field]
+[20261228 11:19:31.087302 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.087449 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CREATE (a:Issuer {id:1}), (b:Issuer {id:2})
+[20261228 11:19:31.087617 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.087636 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          modify_stmts = [
+            InsertStatement(
+              paths = [
+                PathChain(
+                  head = Node(
+                    filler = ElementFiller(
+                      v = (
+                        a,
+                      ),
+                      label = (
+                        SingleLabel(
+                          label = Issuer,
+                        ),
+                      ),
+                      element_predicate = [
+                        (
+                          properties = [
+                            (
+                              tuple<0> = id,
+                              tuple<1> = VInt(
+                                val = 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+       
+[20261228 11:19:31.087683 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.087709 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.087723 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.087733 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.087775 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.087803 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.087816 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.087946 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.087962 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 2 vertices, created 0 edges."}]
+[20261228 11:19:31.088006 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=7.07149505e-4, res=SUCCESS, query=[CREATE (a:Issuer {id:1}), (b:Issuer {id:2})]
+[20261228 11:19:31.088656 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.088829 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)
+[20261228 11:19:31.089109 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.089135 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          query_stmts = [
+            MatchStatement(
+              graph_pattern = GraphPattern(
+                path_patterns = [
+                  PathPattern(
+                    chains = [
+                      PathChain(
+                        head = Node(
+                          filler = ElementFiller(
+                            v = (
+                              a,
+                            ),
+                            label = (
+                              SingleLabel(
+                                label = Issuer,
+                              ),
+                            ),
+                            element_predicate = [
+                              (
+                                properties = [
+                                  (
+                                    tuple<0> = id,
+                                    tuple<1> = VInt(
+                     
+[20261228 11:19:31.089195 0x000072c7469ff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.089216 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.089252 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.089268 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.089278 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.089324 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.089357 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.089372 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.089513 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.089529 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 0 vertices, created 1 edges."}]
+[20261228 11:19:31.089576 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=9.23395156e-4, res=SUCCESS, query=[MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)]
+[20261228 11:19:31.090369 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.090602 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:202.0, qty:2}) YIELD written RETURN written
+[20261228 11:19:31.091263 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.091289 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.091352 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.091394 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.091413 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.091424 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.091468 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.091505 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.091521 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.091650 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.091667 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.091696 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.3308525e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:202.0, qty:2}) YIELD written RETURN written]
+[20261228 11:19:31.092403 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.092640 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:200.0, qty:0}) YIELD written RETURN written
+[20261228 11:19:31.093342 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.093368 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.093430 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.093471 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.093489 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.093500 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.093547 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.093584 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.093599 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.093727 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.093743 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.093770 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.37042999e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:200.0, qty:0}) YIELD written RETURN written]
+[20261228 11:19:31.094563 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.094786 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:201.0}) YIELD written RETURN written
+[20261228 11:19:31.095350 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.095375 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.095432 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.095473 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.095489 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.095500 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.095547 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.095582 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.095597 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.095730 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.095747 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.095774 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.21498107e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:201.0}) YIELD written RETURN written]
+[20261228 11:19:31.096630 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.096868 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:200}) YIELD written RETURN written
+[20261228 11:19:31.097427 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.097452 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.097500 0x000072c7469ff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.097525 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.097571 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.097595 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.097612 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.097623 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.097670 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.097708 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.097724 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.097852 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.097869 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.097896 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.27100944e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:200}) YIELD written RETURN written]
+[20261228 11:19:31.098559 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.098678 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL dbms.graph.createGraph('snap_2', 'qa test graph', 1)
+[20261228 11:19:31.098830 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.098847 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                dbms.graph.createGraph,
+              ),
+              args = [
+                VString(
+                  val = snap_2,
+                ),
+                VString(
+                  val = qa test graph,
+                ),
+                VInt(
+                  val = 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.098868 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.098884 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.098897 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.098916 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.098960 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.098986 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.graph.createGraph]
+
+[20261228 11:19:31.098998 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.099845 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.099865 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.099883 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.32775306e-3, res=SUCCESS, query=[CALL dbms.graph.createGraph('snap_2', 'qa test graph', 1)]
+[20261228 11:19:31.101441 0x000072c7469ff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.103918 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.104112 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)
+[20261228 11:19:31.104325 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.104343 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createVertexLabel,
+              ),
+              args = [
+                VString(
+                  val = Issuer,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = id,
+                ),
+                VString(
+                  val = INT64,
+                ),
+                VBool(
+                  val = 0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.104360 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.104378 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.104392 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.104403 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.104452 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.104480 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createVertexLabel]
+
+[20261228 11:19:31.104494 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.104836 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.104861 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.104888 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=9.75847244e-4, res=SUCCESS, query=[CALL db.createVertexLabel('Issuer', 'id', 'id', 'INT64', false)]
+[20261228 11:19:31.105554 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.105663 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeLabel('SUPPLIES', '[]')
+[20261228 11:19:31.105778 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.105795 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                db.createEdgeLabel,
+              ),
+              args = [
+                VString(
+                  val = SUPPLIES,
+                ),
+                VString(
+                  val = [],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.105809 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.105826 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.105838 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.105849 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.105895 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.105921 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [db.createEdgeLabel]
+
+[20261228 11:19:31.105933 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.106375 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.106397 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] []
+[20261228 11:19:31.106416 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=8.6569786e-4, res=SUCCESS, query=[CALL db.createEdgeLabel('SUPPLIES', '[]')]
+[20261228 11:19:31.107168 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.107401 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field
+[20261228 11:19:31.108517 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.108540 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createSeriesField,
+                        ),
+                        args = [
+                          VString(
+[20261228 11:19:31.108569 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.108597 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.108611 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.108622 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.108668 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.108702 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createSeriesField]
+
+[20261228 11:19:31.108716 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.108786 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Issuer].
+[20261228 11:19:31.108816 0x000072c7469ff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.109096 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.109118 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.109131 0x000072c7469ff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Issuer
+[20261228 11:19:31.109241 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.109257 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"samples"}]
+[20261228 11:19:31.109303 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=2.13909149e-3, res=SUCCESS, query=[CALL db.createSeriesField('Issuer', 'samples', [{name:'v', type:'DOUBLE'}, {name:'qty', type:'INT64'}], {bucket_max_points:2}) YIELD field RETURN field]
+[20261228 11:19:31.109986 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.110220 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field
+[20261228 11:19:31.110829 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.110849 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = field,
+                      tuple<1> = Ref(
+                        name = field,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  CallQueryStatement(
+                    procedure = CallProcedureStatement(
+                      isOption = 0,
+                      procedure = InQueryProcedureCall(
+                        name = (
+                          db.createEdgeSeriesField,
+                        ),
+                        args = [
+                          VStr
+[20261228 11:19:31.110877 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.110905 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.110920 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.110930 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.110977 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.111008 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [field]
+        Gql In Query Call [db.createEdgeSeriesField]
+
+[20261228 11:19:31.111048 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+Symbol: [field] type(CONSTANT), scope(LOCAL), symbol_id(0)
+(EMPTY GRAPH)
+
+[20261228 11:19:31.111140 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [SUPPLIES].
+[20261228 11:19:31.111169 0x000072c743bff700 DEBUG src/core/lightning_graph.cpp:572] _AlterLabel(batch_size=100000)
+[20261228 11:19:31.111396 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.111415 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:19:31.111426 0x000072c743bff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_SUPPLIES
+[20261228 11:19:31.111571 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.111587 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"field":"weights"}]
+[20261228 11:19:31.111632 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.64937973e-3, res=SUCCESS, query=[CALL db.createEdgeSeriesField('SUPPLIES', 'weights', [{name:'v', type:'INT64'}], {}) YIELD field RETURN field]
+[20261228 11:19:31.112221 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.112363 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CREATE (a:Issuer {id:1}), (b:Issuer {id:2})
+[20261228 11:19:31.112531 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.112550 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          modify_stmts = [
+            InsertStatement(
+              paths = [
+                PathChain(
+                  head = Node(
+                    filler = ElementFiller(
+                      v = (
+                        a,
+                      ),
+                      label = (
+                        SingleLabel(
+                          label = Issuer,
+                        ),
+                      ),
+                      element_predicate = [
+                        (
+                          properties = [
+                            (
+                              tuple<0> = id,
+                              tuple<1> = VInt(
+                                val = 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+       
+[20261228 11:19:31.112603 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.112630 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.112643 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.112654 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.112695 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.112723 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [a,b]
+
+[20261228 11:19:31.112736 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (CREATED)
+N[1] b:Issuer (CREATED)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.112868 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.112884 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 2 vertices, created 0 edges."}]
+[20261228 11:19:31.112927 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=7.10487365e-4, res=SUCCESS, query=[CREATE (a:Issuer {id:1}), (b:Issuer {id:2})]
+[20261228 11:19:31.113651 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.113833 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)
+[20261228 11:19:31.114115 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.114139 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = LinearDataModifyingStatement(
+          query_stmts = [
+            MatchStatement(
+              graph_pattern = GraphPattern(
+                path_patterns = [
+                  PathPattern(
+                    chains = [
+                      PathChain(
+                        head = Node(
+                          filler = ElementFiller(
+                            v = (
+                              a,
+                            ),
+                            label = (
+                              SingleLabel(
+                                label = Issuer,
+                              ),
+                            ),
+                            element_predicate = [
+                              (
+                                properties = [
+                                  (
+                                    tuple<0> = id,
+                                    tuple<1> = VInt(
+                     
+[20261228 11:19:31.114196 0x000072c743bff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.114216 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.114252 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.114275 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.114287 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.114333 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.114365 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Create [@ANON_R0]
+        Cartesian Product
+            Node Index Seek [a]  IN []
+            Node Index Seek [b]  IN []
+
+[20261228 11:19:31.114379 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] a:Issuer (MATCHED)
+N[1] b:Issuer (MATCHED)
+R[0 --> 1] @ANON_R0:{<1>: SUPPLIES} (CREATED)
+Symbol: [@ANON_R0] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [a] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [b] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.114516 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.114533 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"<SUMMARY>":"created 0 vertices, created 1 edges."}]
+[20261228 11:19:31.114581 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=9.33885574e-4, res=SUCCESS, query=[MATCH (a:Issuer {id:1}), (b:Issuer {id:2}) CREATE (a)-[:SUPPLIES]->(b)]
+[20261228 11:19:31.115319 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.115547 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:302.0, qty:2}) YIELD written RETURN written
+[20261228 11:19:31.116236 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.116262 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.116312 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.116355 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.116372 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.116391 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.116438 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.116474 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.116488 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.116619 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.116636 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.116664 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.34921073e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153602000000, v:302.0, qty:2}) YIELD written RETURN written]
+[20261228 11:19:31.117359 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.117590 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:300.0, qty:0}) YIELD written RETURN written
+[20261228 11:19:31.118259 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.118285 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.118334 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.118375 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.118392 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.118403 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.118446 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.118490 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.118505 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.118631 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.118648 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.118674 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.31988525e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153600000000, v:300.0, qty:0}) YIELD written RETURN written]
+[20261228 11:19:31.119326 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.119543 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:301.0}) YIELD written RETURN written
+[20261228 11:19:31.120071 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.120096 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.120146 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.120186 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.120202 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.120213 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.120259 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.120294 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Node Index Seek [n]  IN []
+
+[20261228 11:19:31.120316 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(1)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.120456 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.120472 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.120500 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.17707252e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) CALL series.append(n, 'samples', {ts:1704153601000000, v:301.0}) YIELD written RETURN written]
+[20261228 11:19:31.121229 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.121458 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:300}) YIELD written RETURN written
+[20261228 11:19:31.121946 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.121967 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = written,
+                      tuple<1> = Ref(
+                        name = written,
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+                query_stmts = [
+                  MatchStatement(
+                    graph_pattern = GraphPattern(
+                      path_patterns = [
+                        PathPattern(
+                          chains = [
+                            PathChain(
+                              head = Node(
+                                filler = ElementFiller(
+                     
+[20261228 11:19:31.122013 0x000072c743bff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.122063 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.122122 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.122146 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.122162 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.122173 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.122218 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.122255 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Project [written]
+        Gql In Query Call [series.append]
+            Expand(All) [@ANON_N0 --> @ANON_N1 ]
+                All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.122278 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [written] type(CONSTANT), scope(LOCAL), symbol_id(3)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.122407 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.122423 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"written":1}]
+[20261228 11:19:31.122453 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.22737884e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() CALL series.append(r, 'weights', {ts:1704153600000000, v:300}) YIELD written RETURN written]
+[20261228 11:19:31.122966 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.123105 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] CALL dbms.takeSnapshot()
+[20261228 11:19:31.123163 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.123178 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = CallQueryStatement(
+          procedure = CallProcedureStatement(
+            isOption = 0,
+            procedure = NamedProcedureCall(
+              name = (
+                dbms.takeSnapshot,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  ),
+),
+
+[20261228 11:19:31.123193 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.123209 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Gql Standalone Call [dbms.takeSnapshot]
+
+[20261228 11:19:31.123222 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.123233 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.takeSnapshot]
+
+[20261228 11:19:31.123276 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.takeSnapshot]
+
+[20261228 11:19:31.123300 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:0
+Execution Plan:
+Produce Results
+    Gql Standalone Call [dbms.takeSnapshot]
+
+[20261228 11:19:31.123312 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+(EMPTY GRAPH)
+
+[20261228 11:19:31.124949 0x000072c7469ff700 INFO  src/db/graph_manager.cpp:296] Backup subgraph default
+[20261228 11:19:31.127247 0x000072c7469ff700 WARN  src/db/graph_manager.cpp:325] CloseGraph: graph default still has outstanding references, skipping
+[20261228 11:19:31.127294 0x000072c7469ff700 INFO  src/db/graph_manager.cpp:296] Backup subgraph snap_0
+[20261228 11:19:31.128234 0x000072c7469ff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.131784 0x000072c7469ff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.132101 0x000072c7469ff700 INFO  src/db/graph_manager.cpp:296] Backup subgraph snap_1
+[20261228 11:19:31.135698 0x000072c7469ff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.135923 0x000072c7469ff700 INFO  src/db/graph_manager.cpp:296] Backup subgraph snap_2
+[20261228 11:19:31.139214 0x000072c7469ff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.139444 0x000072c7469ff700 DEBUG src/db/galaxy.cpp:582] Snapshot files: {<4>: /tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source/snapshot/2026-12-28_11.19.31.123429/D16C39C30FDF270225B1BD90E766F518/data.mdb, /tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source/snapshot/2026-12-28_11.19.31.123429/2A58E03EB1DAFE6E5173E594E766F518/data.mdb, /tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source/snapshot/2026-12-28_11.19.31.123429/E2728F406ED34BB800EBD397E766F518/data.mdb, /tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source/snapshot/2026-12-28_11.19.31.123429/AB66E869D02B4618137E4C99E766F518/data.mdb}
+[20261228 11:19:31.139485 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.139498 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"path":"/tmp/merge-gate-hinjscf9/pytest/test_snapshot_restores_vertex_0/source/snapshot/2026-12-28_11.19.31.123429"}]
+[20261228 11:19:31.139547 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.65848731e-2, res=SUCCESS, query=[CALL dbms.takeSnapshot()]
+[20261228 11:19:31.148928 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.149244 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points
+[20261228 11:19:31.149820 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.149842 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = points,
+                      tuple<1> = Function(
+                        name = series.range,
+                        args = [
+                          Ref(
+                            name = n,
+                          ),
+                          VString(
+                            val = samples,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                          VInt(
+                            val = 1704153602000000,
+                          ),
+                        ],
+             
+[20261228 11:19:31.149892 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.149932 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.149948 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.149959 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.150003 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.150064 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.150097 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.150289 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.150308 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"points":[{"qty":0,"ts":"2024-01-02 00:00:00","v":100.0},{"qty":null,"ts":"2024-01-02 00:00:01","v":101.0},{"qty":2,"ts":"2024-01-02 00:00:02","v":102.0}]}]
+[20261228 11:19:31.150350 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.42979621e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points]
+[20261228 11:19:31.151180 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.151373 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p
+[20261228 11:19:31.151808 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.151831 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = p,
+                      tuple<1> = Function(
+                        name = series.at,
+                        args = [
+                          Ref(
+                            name = r,
+                          ),
+                          VString(
+                            val = weights,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                        ],
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+          
+[20261228 11:19:31.151878 0x000072c7469ff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.151901 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.151936 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.151959 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.151975 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.151985 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.152069 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.152124 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.152140 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.152270 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.152288 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"p":{"ts":"2024-01-02 00:00:00","v":100}}]
+[20261228 11:19:31.152321 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.14488601e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p]
+[20261228 11:19:31.154089 0x000072c743bff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.155676 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.155937 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points
+[20261228 11:19:31.156550 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.156575 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = points,
+                      tuple<1> = Function(
+                        name = series.range,
+                        args = [
+                          Ref(
+                            name = n,
+                          ),
+                          VString(
+                            val = samples,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                          VInt(
+                            val = 1704153602000000,
+                          ),
+                        ],
+             
+[20261228 11:19:31.156626 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.156665 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.156681 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.156692 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.156740 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.156773 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.156788 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.156905 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.156922 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"points":[{"qty":0,"ts":"2024-01-02 00:00:00","v":200.0},{"qty":null,"ts":"2024-01-02 00:00:01","v":201.0},{"qty":2,"ts":"2024-01-02 00:00:02","v":202.0}]}]
+[20261228 11:19:31.156971 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.30009651e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points]
+[20261228 11:19:31.157706 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.157896 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p
+[20261228 11:19:31.158390 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.158416 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = p,
+                      tuple<1> = Function(
+                        name = series.at,
+                        args = [
+                          Ref(
+                            name = r,
+                          ),
+                          VString(
+                            val = weights,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                        ],
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+          
+[20261228 11:19:31.158464 0x000072c7469ff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.158486 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.158520 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.158541 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.158557 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.158568 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.158614 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.158646 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.158661 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.158765 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.158783 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"p":{"ts":"2024-01-02 00:00:00","v":200}}]
+[20261228 11:19:31.158823 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.12104415e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p]
+[20261228 11:19:31.160574 0x000072c743bff700 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.162252 0x000072c743bff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.162513 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points
+[20261228 11:19:31.163122 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.163161 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = points,
+                      tuple<1> = Function(
+                        name = series.range,
+                        args = [
+                          Ref(
+                            name = n,
+                          ),
+                          VString(
+                            val = samples,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                          VInt(
+                            val = 1704153602000000,
+                          ),
+                        ],
+             
+[20261228 11:19:31.163209 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.163249 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.163265 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.163276 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.163319 0x000072c743bff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.163351 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [points]
+        Node Index Seek [n]  IN []
+
+[20261228 11:19:31.163366 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] n:Issuer (MATCHED)
+Symbol: [n] type(NODE), scope(LOCAL), symbol_id(0)
+
+[20261228 11:19:31.163480 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.163498 0x000072c743bff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"points":[{"qty":0,"ts":"2024-01-02 00:00:00","v":300.0},{"qty":null,"ts":"2024-01-02 00:00:01","v":301.0},{"qty":2,"ts":"2024-01-02 00:00:02","v":302.0}]}]
+[20261228 11:19:31.163536 0x000072c743bff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.29032135e-3, res=SUCCESS, query=[MATCH (n:Issuer {id:1}) RETURN series.range(n, 'samples', 1704153600000000, 1704153602000000) AS points]
+[20261228 11:19:31.164257 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:298] Apply a CYPHER request.
+[20261228 11:19:31.164489 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:174] MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p
+[20261228 11:19:31.164934 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:197] --- Dump AST---
+[20261228 11:19:31.164956 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:198] NormalTransaction(
+  query = ProcedureBody(
+    stmts = [
+      StatementWithYield(
+        stmt = QueryStatement(
+          join_query = JoinQueryExpression(
+            head = CompositeQueryStatement(
+              head = AmbientLinearQueryStatement(
+                result_stmt = PrimitiveResultStatement(
+                  distinct = 0,
+                  items = [
+                    (
+                      tuple<0> = p,
+                      tuple<1> = Function(
+                        name = series.at,
+                        args = [
+                          Ref(
+                            name = r,
+                          ),
+                          VString(
+                            val = weights,
+                          ),
+                          VInt(
+                            val = 1704153600000000,
+                          ),
+                        ],
+                      ),
+                      tuple<2> = 0,
+                    ),
+                  ],
+                ),
+          
+[20261228 11:19:31.165000 0x000072c7469ff700 DEBUG src/cypher/execution_plan/pattern_graph_maker.cpp:164] -1 -1
+[20261228 11:19:31.165051 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:41] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.165104 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:399] -1 -1
+[20261228 11:19:31.165127 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:145] Execution Plan Before Connect: 
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.165156 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_maker.cpp:146] Dump plan finished!
+[20261228 11:19:31.165167 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:50] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.165213 0x000072c7469ff700 DEBUG src/cypher/execution_plan/execution_plan_v2.cpp:54] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.165245 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:250] ReadOnly:1
+Execution Plan:
+Produce Results
+    Project [p]
+        Expand(All) [@ANON_N0 --> @ANON_N1 ]
+            All Node Scan [@ANON_N0]
+
+[20261228 11:19:31.165260 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:251] Current Pattern Graph:
+N[0] @ANON_N0: (MATCHED)
+N[1] @ANON_N1: (MATCHED)
+R[0 --> 1] r:{<1>: SUPPLIES} (MATCHED)
+Symbol: [r] type(RELATIONSHIP), scope(LOCAL), symbol_id(2)
+Symbol: [@ANON_N0] type(NODE), scope(LOCAL), symbol_id(0)
+Symbol: [@ANON_N1] type(NODE), scope(LOCAL), symbol_id(1)
+
+[20261228 11:19:31.165367 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:265] -----result-----
+[20261228 11:19:31.165384 0x000072c7469ff700 DEBUG src/cypher/execution_plan/scheduler.cpp:266] [{"p":{"ts":"2024-01-02 00:00:00","v":300}}]
+[20261228 11:19:31.165414 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:406] [Calling CYPHER] elapsed=1.16181373e-3, res=SUCCESS, query=[MATCH ()-[r:SUPPLIES]->() RETURN series.at(r, 'weights', 1704153600000000) AS p]
+[20261228 11:19:31.165866 0x000072c743bff700 DEBUG src/server/state_machine.cpp:313] Apply a acl request.
+[20261228 11:19:31.166438 0x000072c7469ff700 DEBUG src/server/state_machine.cpp:313] Apply a acl request.
+[20261228 11:19:31.166962 0x000072c743bff700 DEBUG src/server/state_machine.cpp:313] Apply a acl request.
+[20261228 11:19:31.167536 0x000072c75128ea40 WARN  src/server/lgraph_server.cpp:46] Received signal Terminated, shutdown
+[20261228 11:19:31.167602 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:435] Stopping TuGraph...
+[20261228 11:19:31.668215 0x000072c75128ea40 INFO  src/restful/server/rest_server.cpp:491] REST server stopped.
+[20261228 11:19:31.669350 0x000072c6e79ff700 DEBUG src/bolt/connection.h:46] destroy connection[id:0]
+[20261228 11:19:31.669681 0x000072c75128ea40 INFO  src/server/bolt_server.cpp:62] bolt server stopped.
+[20261228 11:19:31.672425 0x000072c75128ea40 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.674710 0x000072c75128ea40 DEBUG src/plugin/python_plugin.cpp:246] Killing all python processes
+[20261228 11:19:31.675336 0x000072c75128ea40 INFO  src/server/lgraph_server.cpp:473] Server shutdown.

@@ -3,21 +3,21 @@ Note: Google Test filter = TestSeriesStore.AsOf*:TestSeriesTransaction.AsOf*:Tes
 [----------] Global test environment set-up.
 [----------] 2 tests from TestQuery
 [ RUN      ] TestQuery.TestGqlSuite
-Failed to parse query by SLL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;Failed to parse query by LL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;[       OK ] TestQuery.TestGqlSuite (8993 ms)
+Failed to parse query by SLL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;Failed to parse query by LL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETURN series.range(p, 'prices', datetime('2024-01-01 00:00:00'), datetime('2024-01-03 00:00:00')) AS points;[       OK ] TestQuery.TestGqlSuite (9031 ms)
 [ RUN      ] TestQuery.TestCypherSuite
-[       OK ] TestQuery.TestCypherSuite (10943 ms)
-[----------] 2 tests from TestQuery (19937 ms total)
+[       OK ] TestQuery.TestCypherSuite (10902 ms)
+[----------] 2 tests from TestQuery (19933 ms total)
 
 [----------] 4 tests from TestSeriesStore
 [ RUN      ] TestSeriesStore.AsOfReturnsFloorPointWithOneBucketDecode
-[       OK ] TestSeriesStore.AsOfReturnsFloorPointWithOneBucketDecode (4 ms)
+[       OK ] TestSeriesStore.AsOfReturnsFloorPointWithOneBucketDecode (3 ms)
 [ RUN      ] TestSeriesStore.AsOfHandlesPreEpochTimestamps
 [       OK ] TestSeriesStore.AsOfHandlesPreEpochTimestamps (2 ms)
 [ RUN      ] TestSeriesStore.AsOfRejectsKeyHeaderMismatchAndPartialMeasures
-[       OK ] TestSeriesStore.AsOfRejectsKeyHeaderMismatchAndPartialMeasures (1 ms)
+[       OK ] TestSeriesStore.AsOfRejectsKeyHeaderMismatchAndPartialMeasures (2 ms)
 [ RUN      ] TestSeriesStore.AsOfRejectsCrossKindForgedKey
 [       OK ] TestSeriesStore.AsOfRejectsCrossKindForgedKey (1 ms)
-[----------] 4 tests from TestSeriesStore (8 ms total)
+[----------] 4 tests from TestSeriesStore (10 ms total)
 
 [----------] 1 test from TestSeriesTransaction
 [ RUN      ] TestSeriesTransaction.AsOfReadsLatestPointAtOrBefore
@@ -25,6 +25,5 @@ Failed to parse query by SLL mode: MATCH (p:Person {name:'Rachel Kempson'}) RETU
 [----------] 1 test from TestSeriesTransaction (4 ms total)
 
 [----------] Global test environment tear-down
-[==========] 7 tests from 3 test suites ran. (19950 ms total)
+[==========] 7 tests from 3 test suites ran. (19948 ms total)
 [  PASSED  ] 7 tests.
-QUICK2_RC=0

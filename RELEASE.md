@@ -66,7 +66,7 @@ suite, HA chaos, required a test setup fix.
 
 ### Development branch: `series.as_of` and HA setup fix
 
-The development branch at commit `0b5608a49233c9942d7fbaca79293ea968360df3`
+The development branch at commit `5d73b49f948f9d59ff864722b20536abd22a4ba3`
 adds `series.as_of`, the race-free HA sentinel setup, the HA deadline
 hardening and this documentation reconciliation. Clean-tree gates ran on both
 arm64 (`graphfin-compile-arm64:tools`, `QA_SKIP_IMAGE_PIN=1`) and x86_64
@@ -81,10 +81,10 @@ arm64 (`graphfin-compile-arm64:tools`, `QA_SKIP_IMAGE_PIN=1`) and x86_64
 | `clients` | 17/17 | Includes `test_as_of_vertex_and_edge_wire`, `neo4j==4.4.6` |
 | `ha` | 2/2 | Three-node series reconciliation after leader loss |
 | `ha-chaos` | 11/11 | `test_ha_chaos.py` with the race-free sentinel setup |
-| deadline unit test | 3/3 | `test/integration/test_ha_util_deadline.py` |
+| deadline unit test | 6/6 | `test/integration/test_ha_util_deadline.py` |
 
 All gates and extra suites recorded zero failures and zero skips, and every
-manifest records `source.commit=0b5608a4…` with `source.dirty={}`.
+manifest records `source.commit=5d73b49f…` with `source.dirty={}`.
 `TestQuery.TestCypherSuite` and `TestQuery.TestGqlSuite` also passed on the
 same binaries. These results are evidence for the development changes, not
 release approval; the remaining requirements below are unchanged.
@@ -94,7 +94,7 @@ release approval; the remaining requirements below are unchanged.
 | Area | Status and required work |
 | --- | --- |
 | Crash atomicity and snapshot recovery (MERGE-07/08) | Local evidence covers graph-only recovery and quiescent multi-graph restore. Mixed graph/series commit-boundary crash injection, ingest during snapshot, and interrupted snapshot/backup qualification remain open. |
-| HA chaos (MERGE-09/10) | The sentinel setup fix is included in this branch and `test_ha_chaos.py` passed 11/11 at `0b5608a4` on arm64 and x86_64 (archived evidence). Rerun on the final release candidate; network partitions, in-flight writes and extended soak remain open. |
+| HA chaos (MERGE-09/10) | The sentinel setup fix is included in this branch and `test_ha_chaos.py` passed 11/11 at `5d73b49f` on arm64 and x86_64 (archived evidence). Rerun on the final release candidate; network partitions, in-flight writes and extended soak remain open. |
 | Access control (MERGE-13) | Graph-level ACL checks passed 8/8. Complete the series-specific permission denial matrix. |
 | Sanitizers (MERGE-16) | Full ASan, UBSan and TSan runs are outstanding. |
 | Performance and soak | Set numeric performance budgets. Only a two-minute soak was recorded; the 24-hour and 72-hour runs have yet to start. |

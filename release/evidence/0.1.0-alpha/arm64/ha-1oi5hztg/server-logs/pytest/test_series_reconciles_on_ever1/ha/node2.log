@@ -1,0 +1,90 @@
+[20261228 11:18:32.828416 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:179] Server starting in HA mode.
+[20261228 11:18:32.828602 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:201] 
+**********************************************************************
+*                 GraphFin Graph Database v4.5.2                     *
+*                                                                    *
+*    Copyright(C) 2018-2023 Ant Group. All rights reserved.          *
+*                                                                    *
+**********************************************************************
+Server is configured with the following parameters:
+  Backup log enable:                   0
+  Bootstrap Role:                      2
+  DB directory:                        /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever1/ha/db2
+  HA election timeout(ms):             3000
+  HA enable:                           1
+  HA heartbeat interval(ms):           1000
+  HA init group:                       127.0.0.1:41703,127.0.0.1:40099,127.0.0.1:42457
+  HA log dir:                          /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever1/ha/db2/ha
+  HA node join(s):                     30
+  HA snapshot interval(s):             604800
+  HA wait dead(ms):                    1200000
+  HA wait unreachable(ms):             600000
+  HTTP port:                           45865
+  HTTP web dir:                        ./resource
+  RPC enable:                          1
+  RPC port:                            42457
+  SSL enable:                          0
+  Whether the token is unlimited:      0
+  audit log enable:                    0
+  bind host:                           127.0.0.1
+  bolt port:                           0
+  bolt raft logstore path:             ""
+  bolt raft node id:                   0
+  bolt raft port:                      0
+  disable auth:                        0
+  durable:                             1
+  lmdb notls:                          1
+  log dir:                             ""
+  log verbose:                         1
+  max open graphs:                     1000
+  monitor host:                        ""
+  number of bolt io threads:           1
+  optimistic transaction:              0
+  reset admin password if you forget:  0
+  subprocess idle limit:               600
+  thread limit:                        0
+[20261228 11:18:32.828614 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:221] Open-graph cache estimate: 1000 graphs x (61440 B refcount[padded] + 540000 B env) = 573 MiB
+[20261228 11:18:32.828623 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:233] Core dump file limit size, soft limit: 0, hard limit: 18446744073709551615
+[20261228 11:18:32.828646 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:239] Core dump file path: core
+
+[20261228 11:18:32.834571 0x0000ffff92bfa000 INFO  src/server/lgraph_server.h:77] [StateMachine] Builtin services are disabled according to ServerOptions.has_builtin_services
+[20261228 11:18:32.834937 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:342] Listening for RPC on port 42457
+[20261228 11:18:32.848371 0x0000ffff92bfa000 INFO  src/server/lgraph_server.h:77] [StateMachine] open file failed, path: /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever1/ha/db2/ha/log/log_meta: FILE_ERROR_NOT_FOUND
+[20261228 11:18:32.848391 0x0000ffff92bfa000 INFO  src/server/lgraph_server.h:77] [StateMachine] /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever1/ha/db2/ha/log is empty
+[20261228 11:18:32.850192 0x0000ffff92bfa000 INFO  src/server/lgraph_server.h:77] [StateMachine] open file failed, path: /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever1/ha/db2/ha/raft_meta/raft_meta: FILE_ERROR_NOT_FOUND
+[20261228 11:18:32.850222 0x0000ffff92bfa000 INFO  src/server/ha_state_machine.cpp:122] Start HA by add_peer
+[20261228 11:18:33.835260 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E111]Fail to connect Socket{id=113 addr=0.0.0.0:0} (0x0xffff3e464e40): Connection refused [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=113
+[20261228 11:18:33.850983 0x0000ffff92bfa000 INFO  src/server/ha_state_machine.cpp:130] Waiting to join replication group...
+[20261228 11:18:33.860197 0x0000ffff8b5eeee0 INFO  src/server/ha_state_machine.cpp:223] Node joined the group as follower.
+[20261228 11:18:33.891515 0x0000ffff8e9ecee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41703:0:0
+[20261228 11:18:33.894898 0x0000ffff8b5eeee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41703:0:0
+[20261228 11:18:33.894919 0x0000ffff8b5eeee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41703:0:0
+[20261228 11:18:33.894927 0x0000ffff8b5eeee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41703:0:0
+[20261228 11:18:33.895956 0x0000ffff8b5eeee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41703:0:0
+[20261228 11:18:33.898074 0x0000ffff92bfa000 INFO  src/restful/server/rest_server.cpp:476] Listening for REST on port 45865
+[20261228 11:18:33.898127 0x0000ffff92bfa000 INFO  src/server/lgraph_server.cpp:409] Server started.
+[20261228 11:18:34.031942 0x0000ffff88beeee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=113
+[20261228 11:18:34.032386 0x0000ffff8b5eeee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=113
+[20261228 11:18:34.032745 0x0000ffff83f69ee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=113
+[20261228 11:18:35.175428 0x0000ffff8e9ecee0 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Sensor].
+[20261228 11:18:35.175511 0x0000ffff8e9ecee0 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Sensor
+[20261228 11:18:35.175517 0x0000ffff8e9ecee0 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:18:35.175521 0x0000ffff8e9ecee0 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Sensor
+[20261228 11:18:35.180576 0x0000ffff88beeee0 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [FEEDS].
+[20261228 11:18:35.180638 0x0000ffff88beeee0 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_FEEDS
+[20261228 11:18:35.180643 0x0000ffff88beeee0 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:18:35.180647 0x0000ffff88beeee0 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_FEEDS
+[20261228 11:18:35.856556 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:36.863325 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:37.767081 0x0000ffff88beeee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:37.767814 0x0000ffff8e9ecee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:37.768227 0x0000ffff8e9ecee0 WARN  src/server/ha_state_machine.cpp:718] Error getting peers from master: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:37.873687 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:38.874861 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:39.876172 0x0000ffff8f9eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:40.539865 0x0000ffff8e1ebee0 INFO  src/server/ha_state_machine.cpp:218] Node stops following { leader_id=127.0.0.1:41703:0:0, term=2, status=Lost connection from leader 127.0.0.1:41703:0:0}
+[20261228 11:18:40.540498 0x0000ffff87deeee0 INFO  src/server/lgraph_server.h:77] [StateMachine] node lgraph:127.0.0.1:42457:0:0 request PreVote from 127.0.0.1:41703:0:0 error: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:40.541133 0x0000ffff88beeee0 INFO  src/server/lgraph_server.h:77] [StateMachine] node lgraph:127.0.0.1:42457:0:0 received RequestVoteResponse from 127.0.0.1:41703:0:0 error: [E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:40.561108 0x0000ffff8e9ecee0 INFO  src/server/lgraph_server.h:77] [StateMachine] Group lgraph fail to issue RPC to 127.0.0.1:41703:0:0 _consecutive_error_times=1, [E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R1][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R2][E112]Not connected to 127.0.0.1:41703 yet, server_id=115 [R3][E112]Not connected to 127.0.0.1:41703 yet, server_id=115
+[20261228 11:18:40.565726 0x0000ffff8e9ecee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:42457:0:0
+[20261228 11:18:40.565984 0x0000ffff88beeee0 INFO  src/server/ha_state_machine.cpp:192] Node becomes leader

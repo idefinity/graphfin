@@ -1,0 +1,74 @@
+[20261228 11:18:28.359319 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:179] Server starting in HA mode.
+[20261228 11:18:28.359490 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:201] 
+**********************************************************************
+*                 GraphFin Graph Database v4.5.2                     *
+*                                                                    *
+*    Copyright(C) 2018-2023 Ant Group. All rights reserved.          *
+*                                                                    *
+**********************************************************************
+Server is configured with the following parameters:
+  Backup log enable:                   0
+  Bootstrap Role:                      0
+  DB directory:                        /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever0/ha/db0
+  HA election timeout(ms):             3000
+  HA enable:                           1
+  HA heartbeat interval(ms):           1000
+  HA init group:                       127.0.0.1:40851,127.0.0.1:38673,127.0.0.1:35529
+  HA log dir:                          /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever0/ha/db0/ha
+  HA node join(s):                     30
+  HA snapshot interval(s):             604800
+  HA wait dead(ms):                    1200000
+  HA wait unreachable(ms):             600000
+  HTTP port:                           35569
+  HTTP web dir:                        ./resource
+  RPC enable:                          1
+  RPC port:                            40851
+  SSL enable:                          0
+  Whether the token is unlimited:      0
+  audit log enable:                    0
+  bind host:                           127.0.0.1
+  bolt port:                           0
+  bolt raft logstore path:             ""
+  bolt raft node id:                   0
+  bolt raft port:                      0
+  disable auth:                        0
+  durable:                             1
+  lmdb notls:                          1
+  log dir:                             ""
+  log verbose:                         1
+  max open graphs:                     1000
+  monitor host:                        ""
+  number of bolt io threads:           1
+  optimistic transaction:              0
+  reset admin password if you forget:  0
+  subprocess idle limit:               600
+  thread limit:                        0
+[20261228 11:18:28.359499 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:221] Open-graph cache estimate: 1000 graphs x (61440 B refcount[padded] + 540000 B env) = 573 MiB
+[20261228 11:18:28.359507 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:233] Core dump file limit size, soft limit: 0, hard limit: 18446744073709551615
+[20261228 11:18:28.359531 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:239] Core dump file path: core
+
+[20261228 11:18:28.364753 0x0000ffff83170000 INFO  src/server/lgraph_server.h:77] [StateMachine] Builtin services are disabled according to ServerOptions.has_builtin_services
+[20261228 11:18:28.365184 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:342] Listening for RPC on port 40851
+[20261228 11:18:28.366300 0x0000ffff83170000 WARN  src/core/wal.cpp:330] KvException occurred while reading log: [KvException] in.read failed
+[20261228 11:18:28.366329 0x0000ffff83170000 WARN  src/core/wal.cpp:330] KvException occurred while reading log: [KvException] in.read failed
+[20261228 11:18:28.366333 0x0000ffff83170000 INFO  src/core/wal.cpp:522] Finished to read from log file /tmp/merge-gate-r7ijfbu2/pytest/test_series_reconciles_on_ever0/ha/db0/.meta/wal.log.0
+[20261228 11:18:28.413600 0x0000ffff83170000 INFO  src/server/ha_state_machine.cpp:112] Start HA by initial_conf
+[20261228 11:18:28.413616 0x0000ffff83170000 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:18:29.362298 0x0000ffff815eeee0 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E111]Fail to connect Socket{id=113 addr=0.0.0.0:0} (0x0xffff72464080): Connection refused [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=113 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=113
+[20261228 11:18:29.413765 0x0000ffff83170000 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:18:29.445419 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:223] Node joined the group as follower.
+[20261228 11:18:29.445520 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:38673:0:0
+[20261228 11:18:29.445534 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:38673:0:0
+[20261228 11:18:29.445553 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:38673:0:0
+[20261228 11:18:29.445564 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:38673:0:0
+[20261228 11:18:29.513455 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Issuer].
+[20261228 11:18:29.513663 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Issuer
+[20261228 11:18:29.513674 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:18:29.513682 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Issuer
+[20261228 11:18:29.516856 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [SUPPLIES].
+[20261228 11:18:29.516976 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_SUPPLIES
+[20261228 11:18:29.516986 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:18:29.516992 0x0000ffff74fe8ee0 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_SUPPLIES
+[20261228 11:18:29.538934 0x0000ffff74fe8ee0 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:38673:0:0
+[20261228 11:18:30.419169 0x0000ffff83170000 INFO  src/restful/server/rest_server.cpp:476] Listening for REST on port 35569
+[20261228 11:18:30.419266 0x0000ffff83170000 INFO  src/server/lgraph_server.cpp:409] Server started.
