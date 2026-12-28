@@ -286,7 +286,9 @@ class HAHandle(object):
         a local `RETURN 1` (no master contact).
 
         `deadline` is an optional `time.monotonic()` timestamp: no connection
-        attempt or sleep starts after it expires.
+        attempt or sleep starts after it expires, and when the binding supports
+        it the brpc transport timeout is lowered to the remaining budget before
+        the client (and its login RPC) is constructed.
         """
         import liblgraph_client_python
         if node_id in self._frozen:
@@ -294,12 +296,17 @@ class HAHandle(object):
         host = "127.0.0.1:%d" % self.rpc_ports[node_id]
         last = None
         for _ in range(retries):
-            if deadline is not None and time.monotonic() >= deadline:
-                break
+            left = None
+            if deadline is not None:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                _set_rpc_timeout_ms(max(1, int(left * 1000)))
             try:
                 c = liblgraph_client_python.client(
                     host, DEFAULT_USER, DEFAULT_PASSWORD)
-                ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=5)
+                validate_timeout = 5.0 if left is None else max(0.01, min(5.0, left))
+                ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=validate_timeout)
                 if ok:
                     return c
                 last = "client created but not usable"
@@ -321,6 +328,24 @@ class HAHandle(object):
 
 
 # Public helpers -------------------------------------------------------------
+
+def _set_rpc_timeout_ms(milliseconds):
+    """Lower the native RPC transport timeout when the binding exposes it.
+
+    The C++ RpcSingleClient defaults to a one-hour brpc timeout. New bindings
+    provide set_rpc_timeout_ms(); older ones are left at the default.
+    Returns True when the setting was applied.
+    """
+    try:
+        import liblgraph_client_python
+    except ImportError:
+        return False
+    setter = getattr(liblgraph_client_python, "set_rpc_timeout_ms", None)
+    if setter is None:
+        return False
+    setter(int(milliseconds))
+    return True
+
 
 def cypher_all(nodes, script, graph="default", timeout=10):
     """Run a Cypher statement on every node. Returns list of (node_id, result)."""
@@ -398,7 +423,7 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
                 break
             try:
                 ok, result = c.callCypher(
-                    script, graph, timeout=max(0.5, min(timeout, left)))
+                    script, graph, timeout=max(0.01, min(timeout, left)))
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
@@ -518,6 +543,9 @@ SENTINEL_DATA = (
     "(c:Person {name: 'Carol'})"
 )
 SENTINEL_CHECK = "MATCH (n:Person) RETURN count(n) AS cnt"
+# Minimum overall budget for setup_sentinel(), even if the caller's per-RPC
+# timeout is smaller. Tests may lower it to exercise the deadline quickly.
+SENTINEL_SETUP_MIN_SECONDS = 60.0
 
 
 def setup_sentinel(cluster, timeout=20.0):
@@ -530,11 +558,16 @@ def setup_sentinel(cluster, timeout=20.0):
     zero count. Returns only when the graph holds exactly SENTINEL_VERTICES
     Person vertices; raises RuntimeError if the deadline expires first.
     """
-    budget = max(60.0, timeout)
+    budget = max(SENTINEL_SETUP_MIN_SECONDS, timeout)
     deadline = time.monotonic() + budget
 
     def remaining():
         return deadline - time.monotonic()
+
+    def pause():
+        left = remaining()
+        if left > 0:
+            time.sleep(min(1.0, left))
 
     def run(stmt, graph=SENTINEL_GRAPH):
         left = remaining()
@@ -573,14 +606,14 @@ def setup_sentinel(cluster, timeout=20.0):
         if ok or "already exist" in str(result).lower():
             break
         LOG.info("sentinel setup: createGraph attempt failed: %s", result)
-        time.sleep(1)
+        pause()
 
     LOG.info("sentinel setup: waiting for graph %r", SENTINEL_GRAPH)
     while remaining() > 0:
         ok, result = run("CALL dbms.graph.listGraphs()", "default")
         if ok and SENTINEL_GRAPH in column(result, "graph_name", "name"):
             break
-        time.sleep(1)
+        pause()
     else:
         raise RuntimeError(
             "graph %r not visible after %.0fs; last result: %r"
@@ -593,7 +626,7 @@ def setup_sentinel(cluster, timeout=20.0):
             if ok or "already exist" in str(result).lower():
                 break
             LOG.info("sentinel setup: retrying %s: %s", stmt, result)
-            time.sleep(1)
+            pause()
         else:
             raise RuntimeError(
                 "graph %r: %s failed; last result: %r" % (SENTINEL_GRAPH, stmt, result))
@@ -624,7 +657,7 @@ def setup_sentinel(cluster, timeout=20.0):
                     zero_polls = 0
         LOG.info("sentinel setup: waiting for %d Person vertices, count=%s, last result: %s",
                  SENTINEL_VERTICES, count, result)
-        time.sleep(1)
+        pause()
     raise RuntimeError(
         "graph %r: expected %d Person vertices, observed count=%s, last result: %r"
         % (SENTINEL_GRAPH, SENTINEL_VERTICES, count, result))
