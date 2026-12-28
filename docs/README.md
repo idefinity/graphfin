@@ -14,6 +14,7 @@ Start with [the English README](../README.md) or [中文说明](../README_CN.md)
 | Build and run a local instance | [Developer quick start](getting-started.md) |
 | Use series through clients | [Series client contracts](architecture/09-series-client-contracts.md) |
 | Understand the combined architecture | [Architecture index](architecture/README.md) |
+| Embed GraphFin in an application | [GraphFin Embedded (M0 feasibility)](architecture/15-graphfin-embedded.md) |
 | Operate and troubleshoot GraphFin | Administrator handbook in Chinese: [PDF](handbook/main.pdf) · [LaTeX source](handbook/main.tex) |
 | Coordinate long-running coding agents | [Graph-backed agent orchestration](usecases/agent-orchestration.md) (draft) |
 | Model one agent workspace per graph | [Workspace database design](usecases/agent-workspace-db-design.md) (draft) |

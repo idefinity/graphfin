@@ -21,8 +21,10 @@
 #include "boost/regex.hpp"
 #include "server/json_convert.h"
 
+#ifndef LGRAPH_EMBEDDED
 #include "bolt/connection.h"
 #include "server/bolt_session.h"
+#endif
 
 /* Converts a Cypher MAP/ARRAY value into the result model's json form, recursively.
  *
@@ -254,6 +256,7 @@ OpBase::OpResult ProduceResults::RealConsume(RTContext *ctx) {
             state_ = Consuming;
         }
         if (children.empty()) return OP_DEPLETED;
+#ifndef LGRAPH_EMBEDDED
         if (ctx->bolt_conn_) {
             if (ctx->bolt_conn_->has_closed()) {
                 LOG_INFO() << "The bolt connection is closed, cancel the op execution.";
@@ -364,7 +367,9 @@ OpBase::OpResult ProduceResults::RealConsume(RTContext *ctx) {
                 }
             }
             return OP_OK;
-        } else {
+        }
+#endif
+        {
             auto child = children[0];
             auto res = child->Consume(ctx);
             if (res != OP_OK) return res;
@@ -375,6 +380,7 @@ OpBase::OpResult ProduceResults::RealConsume(RTContext *ctx) {
         }
     }
 
+#ifndef LGRAPH_EMBEDDED
 void NotifyBoltStreaming(RTContext *ctx) {
     std::unordered_map<std::string, std::any> meta;
     meta["fields"] = ctx->result_->BoltHeader();
@@ -385,5 +391,6 @@ void NotifyBoltStreaming(RTContext *ctx) {
     session->state = bolt::SessionState::STREAMING;
     ctx->result_->MarkPythonDriver(session->python_driver);
 }
+#endif
 
 }  // namespace cypher

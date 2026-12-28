@@ -39,6 +39,13 @@ and vendor-specific ingestion are application projects, not engine milestones.
 | TODO | Open-bucket catalog (in-memory directory of the writable bucket per series) so per-symbol micro-batches stay cheap across calls |
 | TODO | Segmented bucket format (TSB2) design, gated behind item 2's identity/compatibility review |
 
+## Embedded track (GraphFin Embedded)
+
+| Status | Item |
+| --- | --- |
+| done (this branch) | M0 feasibility: `GRAPH_FIN_EMBEDDED` build profile, server-free `graphfin::Database` (`Query`/`Exec`), `lgraph_cypher_lib` decoupled from `lgraph_server_lib`, Bolt result streaming compiled out, server-only procedures unregistered or guarded, smoke test and design doc (`docs/architecture/15-graphfin-embedded.md`) |
+| TODO | Durability hardening, typed C ABI, Python package, public native series API, backup API, optional vector index, packaging and cross-platform qualification |
+
 ## Reorganization track (REVIEW.md follow-ups)
 
 | Status | Item |

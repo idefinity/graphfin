@@ -590,6 +590,7 @@ static std::vector<Procedure> global_procedures = {
     Procedure("db.warmup", BuiltinProcedure::DbWarmUp, Procedure::SIG_SPEC{},
               Procedure::SIG_SPEC{{"time_used", {0, lgraph_api::LGraphType::STRING}}}, true, true),
 
+#ifndef LGRAPH_EMBEDDED
     Procedure("db.createVertexLabelByJson", BuiltinProcedure::DbCreateVertexLabelByJson,
               Procedure::SIG_SPEC{{"json_data", {0, lgraph_api::LGraphType::STRING}}},
               Procedure::SIG_SPEC{{"", {0, lgraph_api::LGraphType::NUL}}}, false, true),
@@ -597,6 +598,7 @@ static std::vector<Procedure> global_procedures = {
     Procedure("db.createEdgeLabelByJson", BuiltinProcedure::DbCreateEdgeLabelByJson,
               Procedure::SIG_SPEC{{"json_data", {0, lgraph_api::LGraphType::STRING}}},
               Procedure::SIG_SPEC{{"", {0, lgraph_api::LGraphType::NUL}}}, false, true),
+#endif
 
     Procedure("db.createVertexLabel", BuiltinProcedure::DbCreateVertexLabel,
               Procedure::SIG_SPEC{{"label_name", {0, lgraph_api::LGraphType::STRING}},
@@ -897,12 +899,14 @@ static std::vector<Procedure> global_procedures = {
     Procedure("dbms.meta.refreshCount", BuiltinProcedure::DbmsMetaRefreshCount,
               Procedure::SIG_SPEC{}, Procedure::SIG_SPEC{{"", {0, lgraph_api::LGraphType::NUL}}},
               false, true),
+#ifndef LGRAPH_EMBEDDED
     Procedure("dbms.security.isDefaultUserPassword",
               BuiltinProcedure::DbmsSecurityIsDefaultUserPassword,
               Procedure::SIG_SPEC{},
               Procedure::SIG_SPEC{
                   {"isDefaultUserPassword", {0, lgraph_api::LGraphType::BOOLEAN}}
               }, true, false),
+#endif
     Procedure("dbms.security.changePassword", BuiltinProcedure::DbmsSecurityChangePassword,
               Procedure::SIG_SPEC{
                   {"current_password", {0, lgraph_api::LGraphType::STRING}},
@@ -1021,12 +1025,14 @@ static std::vector<Procedure> global_procedures = {
               Procedure::SIG_SPEC{{"updates", {0, lgraph_api::LGraphType::MAP}}},
               Procedure::SIG_SPEC{{"", {0, lgraph_api::LGraphType::NUL}}}, false, true),
 
+#ifndef LGRAPH_EMBEDDED
     Procedure("dbms.takeSnapshot", BuiltinProcedure::DbmsTakeSnapshot, Procedure::SIG_SPEC{},
               Procedure::SIG_SPEC{{"path", {0, lgraph_api::LGraphType::STRING}}}, false),
 
     Procedure("dbms.listBackupFiles", BuiltinProcedure::DbmsListBackupLogFiles,
               Procedure::SIG_SPEC{},
               Procedure::SIG_SPEC{{"file", {0, lgraph_api::LGraphType::STRING}}}, true),
+#endif
     // algo
     Procedure("algo.shortestPath", AlgoFunc::ShortestPath,
               Procedure::SIG_SPEC{
@@ -1269,6 +1275,7 @@ static std::vector<Procedure> global_procedures = {
                                   {"in_process", {4, lgraph_api::LGraphType::BOOLEAN}}},
               Procedure::SIG_SPEC{{"result", {0, lgraph_api::LGraphType::STRING}}}, false, true),
 
+#ifndef LGRAPH_EMBEDDED
     Procedure("db.importor.dataImportor", BuiltinProcedure::DbImportorDataImportor,
               Procedure::SIG_SPEC{{"description", {0, lgraph_api::LGraphType::STRING}},
                                   {"content", {1, lgraph_api::LGraphType::STRING}},
@@ -1289,6 +1296,7 @@ static std::vector<Procedure> global_procedures = {
     Procedure("db.importor.schemaImportor", BuiltinProcedure::DbImportorSchemaImportor,
               Procedure::SIG_SPEC{{"description", {0, lgraph_api::LGraphType::STRING}}},
               Procedure::SIG_SPEC{{"", {0, lgraph_api::LGraphType::NUL}}}, false, true),
+#endif
 
     Procedure("db.deleteIndex", BuiltinProcedure::DbDeleteIndex,
               Procedure::SIG_SPEC{{"label_name", {0, lgraph_api::LGraphType::STRING}},
@@ -1342,6 +1350,7 @@ static std::vector<Procedure> global_procedures = {
                                   {"raft_commit_index", {3, lgraph_api::LGraphType::INTEGER}}
               }, true, true),
 
+#ifndef LGRAPH_EMBEDDED
     Procedure("db.bolt.listRaftNodes", BuiltinProcedure::DbBoltListRaftNodes, Procedure::SIG_SPEC{},
               Procedure::SIG_SPEC{
                   {"node_id", {0, lgraph_api::LGraphType::INTEGER}},
@@ -1378,6 +1387,7 @@ static std::vector<Procedure> global_procedures = {
               Procedure::SIG_SPEC{
                   {"status", {0, lgraph_api::LGraphType::STRING}}
               }, true, true)
+#endif
 };
 
 class ProcedureTable {

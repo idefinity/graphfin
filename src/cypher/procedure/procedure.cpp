@@ -20,6 +20,14 @@
 #include <regex>
 #include <tuple>
 
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#define inet_pton InetPtonA
+#else
+#include <arpa/inet.h>
+#endif
+
 #include <boost/algorithm/string/join.hpp>
 
 #include "core/field_data_helper.h"
@@ -32,11 +40,21 @@
 #include "cypher/procedure/procedure.h"
 #include "core/version_info.h"
 #include "cypher/procedure/utils.h"
-#include "butil/endpoint.h"
 #include "cypher/monitor/memory_monitor_allocator.h"
 #include "fma-common/encrypt.h"
 
 namespace cypher {
+
+namespace {
+
+bool IsValidIpAddress(const std::string& ip) {
+    in_addr addr4;
+    in6_addr addr6;
+    return inet_pton(AF_INET, ip.c_str(), &addr4) == 1 ||
+           inet_pton(AF_INET6, ip.c_str(), &addr6) == 1;
+}
+
+}  // namespace
 
 #define CYPHER_ARG_CHECK(pred, msg)           \
     if (!(pred)) {                            \
@@ -2453,11 +2471,9 @@ void BuiltinProcedure::DbmsSecurityHostWhitelistAdd(RTContext *ctx, const Record
     CheckProcedureYieldItem("dbms.security.addAllowedHosts", yield_items);
 
     std::vector<std::string> ips;
-    butil::ip_t my_ip;
     for (auto &ip : args) {
         CYPHER_ARG_CHECK(ip.IsString(), "Host names must be strings.")
-        CYPHER_ARG_CHECK(butil::str2ip(ip.constant.scalar.AsString().c_str(), &my_ip) == 0,
-                         "Invalid host");
+        CYPHER_ARG_CHECK(IsValidIpAddress(ip.constant.scalar.AsString()), "Invalid host");
         ips.push_back(ip.constant.scalar.AsString());
     }
     Record r;
@@ -2796,6 +2812,7 @@ void BuiltinProcedure::DbmsConfigUpdate(RTContext *ctx, const cypher::Record *re
      FillProcedureYieldItem("dbms.config.update", yield_items, records);
 }
 
+#ifndef LGRAPH_EMBEDDED
 void BuiltinProcedure::DbmsListBackupLogFiles(RTContext *ctx, const cypher::Record *record,
                                               const cypher::VEC_EXPR &args,
                                               const cypher::VEC_STR &yield_items,
@@ -2838,6 +2855,7 @@ void BuiltinProcedure::DbmsTakeSnapshot(RTContext *ctx, const cypher::Record *re
     records->emplace_back(r.Snapshot());
     FillProcedureYieldItem("dbms.takeSnapshot", yield_items, records);
 }
+#endif  // LGRAPH_EMBEDDED
 
 void BuiltinProcedure::DbmsSecurityListRoles(RTContext *ctx, const cypher::Record *record,
                                              const cypher::VEC_EXPR &args,
@@ -3641,6 +3659,7 @@ void BuiltinProcedure::DbMonitorTuGraphInfo(RTContext *ctx, const Record *record
                                            "given. Usage: db.monitor.tuGraphInfo()",
                                            args.size()))
     if (!ctx) CYPHER_INTL_ERR();
+    if (!ctx->sm_) THROW_CODE(InputError, "Cannot be called in embedded mode.");
     Record r;
     r.AddConstant(lgraph::FieldData(ValueToJson(ctx->sm_->GetStats()).serialize()));
     records->emplace_back(r.Snapshot());
@@ -3655,6 +3674,7 @@ void BuiltinProcedure::DbmsHaClusterInfo(RTContext *ctx, const Record *record,
                                            "given. Usage: dbms.ha.clusterInfo()",
                                            args.size()))
     if (ctx->txn_) ctx->txn_->Abort();
+    if (!ctx->sm_) THROW_CODE(InputError, "Cannot be called in embedded mode.");
     if (!ctx->sm_->IsInHaMode())
         THROW_CODE(InputError, "The service should be started as a high availability cluster .");
     auto peers = ctx->sm_->ListPeers();
