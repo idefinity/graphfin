@@ -1,0 +1,78 @@
+[20261228 11:45:15.194530 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:179] Server starting in HA mode.
+[20261228 11:45:15.194739 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:201] 
+**********************************************************************
+*                 GraphFin Graph Database v4.5.2                     *
+*                                                                    *
+*    Copyright(C) 2018-2023 Ant Group. All rights reserved.          *
+*                                                                    *
+**********************************************************************
+Server is configured with the following parameters:
+  Backup log enable:                   0
+  Bootstrap Role:                      0
+  DB directory:                        /tmp/merge-gate-kxb37qls/pytest/test_series_reconciles_on_ever0/ha/db0
+  HA election timeout(ms):             3000
+  HA enable:                           1
+  HA heartbeat interval(ms):           1000
+  HA init group:                       127.0.0.1:46603,127.0.0.1:41685,127.0.0.1:42675
+  HA log dir:                          /tmp/merge-gate-kxb37qls/pytest/test_series_reconciles_on_ever0/ha/db0/ha
+  HA node join(s):                     30
+  HA snapshot interval(s):             604800
+  HA wait dead(ms):                    1200000
+  HA wait unreachable(ms):             600000
+  HTTP port:                           45481
+  HTTP web dir:                        ./resource
+  RPC enable:                          1
+  RPC port:                            46603
+  SSL enable:                          0
+  Whether the token is unlimited:      0
+  audit log enable:                    0
+  bind host:                           127.0.0.1
+  bolt port:                           0
+  bolt raft logstore path:             ""
+  bolt raft node id:                   0
+  bolt raft port:                      0
+  disable auth:                        0
+  durable:                             1
+  lmdb notls:                          1
+  log dir:                             ""
+  log verbose:                         1
+  max open graphs:                     1000
+  monitor host:                        ""
+  number of bolt io threads:           1
+  optimistic transaction:              0
+  reset admin password if you forget:  0
+  subprocess idle limit:               600
+  thread limit:                        0
+[20261228 11:45:15.194761 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:221] Open-graph cache estimate: 1000 graphs x (61440 B refcount[padded] + 540000 B env) = 573 MiB
+[20261228 11:45:15.194777 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:233] Core dump file limit size, soft limit: 18446744073709551615, hard limit: 18446744073709551615
+[20261228 11:45:15.194818 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:239] Core dump file path: |/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E
+
+[20261228 11:45:15.208412 0x000073fa9600da40 INFO  src/server/lgraph_server.h:77] [StateMachine] Builtin services are disabled according to ServerOptions.has_builtin_services
+[20261228 11:45:15.209324 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:342] Listening for RPC on port 46603
+[20261228 11:45:15.212010 0x000073fa9600da40 WARN  src/core/wal.cpp:330] KvException occurred while reading log: [KvException] in.read failed
+[20261228 11:45:15.212130 0x000073fa9600da40 WARN  src/core/wal.cpp:330] KvException occurred while reading log: [KvException] in.read failed
+[20261228 11:45:15.212145 0x000073fa9600da40 INFO  src/core/wal.cpp:522] Finished to read from log file /tmp/merge-gate-kxb37qls/pytest/test_series_reconciles_on_ever0/ha/db0/.meta/wal.log.0
+[20261228 11:45:15.344189 0x000073fa9600da40 INFO  src/server/ha_state_machine.cpp:112] Start HA by initial_conf
+[20261228 11:45:15.344303 0x000073fa9600da40 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:45:16.198679 0x000073fa8f5ff700 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E111]Fail to connect Socket{id=128 addr=0.0.0.0:0} (0x0x73fa82261400): Connection refused [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=128
+[20261228 11:45:16.344619 0x000073fa9600da40 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:45:17.199152 0x000073fa8f5ff700 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=128
+[20261228 11:45:17.344856 0x000073fa9600da40 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:45:18.199514 0x000073fa8f5ff700 WARN  src/server/ha_state_machine.cpp:603] Connection failed, error getting master addr: [E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R1][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R2][E112]Not connected to 0.0.0.0:0 yet, server_id=128 [R3][E112]Not connected to 0.0.0.0:0 yet, server_id=128
+[20261228 11:45:18.345168 0x000073fa9600da40 INFO  src/server/ha_state_machine.cpp:114] Waiting to join replication group...
+[20261228 11:45:18.405802 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:223] Node joined the group as follower.
+[20261228 11:45:18.406261 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41685:0:0
+[20261228 11:45:18.406410 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41685:0:0
+[20261228 11:45:18.406490 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41685:0:0
+[20261228 11:45:18.406554 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41685:0:0
+[20261228 11:45:18.705646 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=samples, type=BLOB, nullable}} with values {<1>: NUL} to vertex label [Issuer].
+[20261228 11:45:18.706441 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _vertex_property_Issuer
+[20261228 11:45:18.706520 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:45:18.706566 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _vertex_property_Issuer
+[20261228 11:45:18.716789 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:1056] Adding fields {<1>: {name=weights, type=BLOB, nullable}} with values {<1>: NUL} to edge label [SUPPLIES].
+[20261228 11:45:18.717220 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:602] begin to scan detached table: _edge_property_SUPPLIES
+[20261228 11:45:18.717258 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:613] modified: 0
+[20261228 11:45:18.717280 0x000073fa89fff700 INFO  src/core/lightning_graph.cpp:615] end to scan detached table: _edge_property_SUPPLIES
+[20261228 11:45:18.788732 0x000073fa89fff700 INFO  src/server/ha_state_machine.cpp:213] Master becomes: 127.0.0.1:41685:0:0
+[20261228 11:45:19.356504 0x000073fa9600da40 INFO  src/restful/server/rest_server.cpp:476] Listening for REST on port 45481
+[20261228 11:45:19.356657 0x000073fa9600da40 INFO  src/server/lgraph_server.cpp:409] Server started.

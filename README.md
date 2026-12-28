@@ -151,13 +151,13 @@ The [qualification record](RELEASE.md#qualification-record) draws on chapter 7 o
 
 All four gates recorded **zero failures and zero skips**. Two targeted GoogleTest runs also passed (**2/2 + 5/5**). The evidence bundle for that commit was stored locally under `/tmp` and is **not archived in this repository**.
 
-The development branch at `7aebd07b` adds `series.as_of`, the race-free HA sentinel test setup, and updated release documentation. Clean-tree gates at that commit (archived in [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)) passed on both arm64 and x86_64: unit **126/126**, smoke **4/4**, clients **17/17**, HA **2/2**, HA chaos **11/11**, and the 10 HA deadline unit tests, with zero failures and zero skips. These are development results, not release approval.
+The development branch at `eb207fe2` adds `series.as_of`, the race-free HA sentinel test setup, and updated release documentation. Clean-tree gates at that commit (archived in [`release/evidence/0.1.0-alpha/`](release/evidence/0.1.0-alpha/README.md)) passed on both arm64 and x86_64: unit **126/126**, smoke **4/4**, clients **17/17**, HA **2/2**, HA chaos **11/11**, and the 10 HA deadline unit tests, with zero failures and zero skips. These are development results, not release approval.
 
 [Before release](RELEASE.md#remaining-release-requirements):
 
 - Run full ASan, UBSan, and TSan checks, set performance budgets, and complete the 24-hour and 72-hour soak runs.
 - Complete the series-specific ACL denial matrix. The 8/8 result covers graph-level permissions only.
-- Rerun HA chaos on the final release candidate. The sentinel setup fix is in this branch and the suite passed 11/11 at `7aebd07b`; network partitions, in-flight writes, and extended soak remain open.
+- Rerun HA chaos on the final release candidate. The sentinel setup fix is in this branch and the suite passed 11/11 at `eb207fe2`; network partitions, in-flight writes, and extended soak remain open.
 - Update the runtime banner and CLI, which still identify TuGraph 4.5.2. Build packages, generate checksums, and run clean-install and backup/restore smoke tests.
 - Archive the evidence and obtain approval before tagging `v0.1.0-alpha` and publishing the GitHub prerelease.
 

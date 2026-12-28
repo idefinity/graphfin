@@ -1,7 +1,7 @@
 # GraphFin 0.1.0-alpha — clean-tree gate evidence
 
 These are the gate outputs produced on this development branch at source
-commit `7aebd07b8fc5b938282784dd71d3ee173a124bf0`. That commit contains:
+commit `eb207fe2c2b3cb7bbcf3ce5124a613ce46a90cc1`. That commit contains:
 
 - `series.as_of` / `series_as_of` point-in-time reads
   (`SeriesStore::AsOf`, `Transaction::GetVertexSeriesAsOf`,
@@ -13,7 +13,7 @@ commit `7aebd07b8fc5b938282784dd71d3ee173a124bf0`. That commit contains:
 - the reconciliation of the 0.1.0-alpha release documents with `main`.
 
 Both source trees were clean when the gates ran: every `manifest.json` records
-`source.commit = 7aebd07b8fc5b938282784dd71d3ee173a124bf0` and
+`source.commit = eb207fe2c2b3cb7bbcf3ce5124a613ce46a90cc1` and
 `source.dirty = {}`.
 
 ## Results
@@ -47,8 +47,8 @@ All gates recorded **zero failures and zero skipped tests**.
   tree plus opt-in build-speed settings in the build tree (PCH, gold linker,
   ccache). The build and incremental review-fix rebuilds finished successfully.
   The exact `CMakeCache.txt` used by each gate is copied beside its manifest.
-- Evidence directories: `arm64/unit-_9mrfmds`, `arm64/smoke-rngh1cqh`,
-  `arm64/ha-j3shqzfx`, `arm64/clients-56ck1doo`; raw logs
+- Evidence directories: `arm64/unit-gd1kr63u`, `arm64/smoke-9ba7kzpy`,
+  `arm64/ha-7p9ega4a`, `arm64/clients-r32a7kam`; raw logs
   `arm64/ha-chaos.log` and `arm64/asof-golden.log`.
 
 ### x86_64 (`x86_64/`)
@@ -65,8 +65,8 @@ All gates recorded **zero failures and zero skipped tests**.
   finished successfully (`REMOTE_BUILD_RC=0`), and the incremental rebuilds
   for the review-fix commits (including `liblgraph_client_python.so` and
   `liblgraph_client_cpp_rpc.so`) also finished successfully.
-- Evidence directories: `x86_64/unit-7vzt091z`, `x86_64/smoke-ih4zl667`,
-  `x86_64/ha-r9c8ehe4`, `x86_64/clients-djnil_qt`; raw logs
+- Evidence directories: `x86_64/unit-4j0478se`, `x86_64/smoke-ukkd50n6`,
+  `x86_64/ha-93ogomr6`, `x86_64/clients-cyf1wf0m`; raw logs
   `x86_64/ha-chaos.log` and `x86_64/asof-golden.log`.
 
 ### Common notes

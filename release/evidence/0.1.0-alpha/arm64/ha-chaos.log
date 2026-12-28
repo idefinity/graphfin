@@ -2,23 +2,25 @@
 platform linux -- Python 3.6.9, pytest-7.0.1, pluggy-1.0.0 -- /usr/local/bin/python3
 rootdir: /workspace/build/output, configfile: pytest.ini
 plugins: anyio-3.6.2
-collecting ... collected 8 items
+collecting ... collected 10 items
 
-test_ha_util_deadline.py::test_cypher_on_leader_reports_ok_within_deadline PASSED [ 12%]
-test_ha_util_deadline.py::test_cypher_on_leader_stops_at_deadline_when_nodes_are_down PASSED [ 25%]
-test_ha_util_deadline.py::test_cypher_on_leader_rejects_result_observed_after_deadline PASSED [ 37%]
-test_ha_util_deadline.py::test_set_rpc_timeout_ms_uses_binding_when_present PASSED [ 50%]
-test_ha_util_deadline.py::test_handle_rpc_bounds_transport_timeout_by_deadline PASSED [ 62%]
-test_ha_util_deadline.py::test_handle_rpc_recomputes_remaining_after_construction PASSED [ 75%]
-test_ha_util_deadline.py::test_cypher_on_leader_bounds_logout_and_restores_timeout PASSED [ 87%]
+test_ha_util_deadline.py::test_cypher_on_leader_reports_ok_within_deadline PASSED [ 10%]
+test_ha_util_deadline.py::test_cypher_on_leader_stops_at_deadline_when_nodes_are_down PASSED [ 20%]
+test_ha_util_deadline.py::test_cypher_on_leader_rejects_result_observed_after_deadline PASSED [ 30%]
+test_ha_util_deadline.py::test_set_rpc_timeout_ms_uses_binding_when_present PASSED [ 40%]
+test_ha_util_deadline.py::test_handle_rpc_bounds_transport_timeout_by_deadline PASSED [ 50%]
+test_ha_util_deadline.py::test_handle_rpc_recomputes_remaining_after_construction PASSED [ 60%]
+test_ha_util_deadline.py::test_handle_rpc_bounds_logout_when_construction_exhausts_deadline PASSED [ 70%]
+test_ha_util_deadline.py::test_handle_rpc_failed_validation_bounds_logout PASSED [ 80%]
+test_ha_util_deadline.py::test_cypher_on_leader_bounds_logout_and_restores_timeout PASSED [ 90%]
 test_ha_util_deadline.py::test_setup_sentinel_respects_budget_when_nodes_are_down 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:33:03 [    INFO] sentinel setup: creating graph 'sentinel' (ha_util.py:638)
-2026-12-28 11:33:03 [    INFO] sentinel setup: createGraph attempt failed: node 2 down (ha_util.py:644)
-2026-12-28 11:33:03 [    INFO] sentinel setup: waiting for graph 'sentinel' (ha_util.py:647)
+2026-12-28 11:46:08 [    INFO] sentinel setup: creating graph 'sentinel' (ha_util.py:643)
+2026-12-28 11:46:08 [    INFO] sentinel setup: createGraph attempt failed: node 2 down (ha_util.py:649)
+2026-12-28 11:46:08 [    INFO] sentinel setup: waiting for graph 'sentinel' (ha_util.py:652)
 PASSED                                                                   [100%]
 
-============================== 8 passed in 1.09s ===============================
+============================== 10 passed in 1.80s ==============================
 ============================= test session starts ==============================
 platform linux -- Python 3.6.9, pytest-7.0.1, pluggy-1.0.0 -- /usr/local/bin/python3
 rootdir: /workspace/build/output, configfile: pytest.ini
@@ -27,94 +29,88 @@ collecting ... collected 11 items
 
 test_ha_chaos.py::TestHAElection::test_all_nodes_start_and_elect 
 -------------------------------- live log setup --------------------------------
-2026-12-28 11:33:03 [    INFO] Starting 3-node HA cluster in /tmp/ha_chaos_test (test_ha_chaos.py:83)
-2026-12-28 11:33:03 [    INFO] Starting node 0: HTTP=40621 RPC=43025 (ha_util.py:232)
-2026-12-28 11:33:04 [    INFO] Starting node 1: HTTP=42049 RPC=44451 (ha_util.py:232)
-2026-12-28 11:33:05 [    INFO] Starting node 2: HTTP=36331 RPC=43019 (ha_util.py:232)
-2026-12-28 11:33:07 [    INFO] Cluster started, leader is node 0 (test_ha_chaos.py:87)
-2026-12-28 11:33:07 [    INFO] sentinel setup: creating graph 'sentinel' (ha_util.py:638)
-2026-12-28 11:33:07 [    INFO] sentinel setup: waiting for graph 'sentinel' (ha_util.py:647)
-2026-12-28 11:33:07 [    INFO] sentinel setup: waiting for 3 Person vertices, count=0, last result: [{"<SUMMARY>":"created 3 vertices, created 0 edges."}] (ha_util.py:695)
-2026-12-28 11:33:08 [    INFO] sentinel setup: graph 'sentinel' ready, Person count=3 (ha_util.py:685)
+2026-12-28 11:46:08 [    INFO] Starting 3-node HA cluster in /tmp/ha_chaos_test (test_ha_chaos.py:83)
+2026-12-28 11:46:08 [    INFO] Starting node 0: HTTP=32837 RPC=44047 (ha_util.py:232)
+2026-12-28 11:46:09 [    INFO] Starting node 1: HTTP=41499 RPC=39077 (ha_util.py:232)
+2026-12-28 11:46:10 [    INFO] Starting node 2: HTTP=40361 RPC=43865 (ha_util.py:232)
+2026-12-28 11:46:11 [    INFO] Cluster started, leader is node 0 (test_ha_chaos.py:87)
+2026-12-28 11:46:11 [    INFO] sentinel setup: creating graph 'sentinel' (ha_util.py:643)
+2026-12-28 11:46:11 [    INFO] sentinel setup: waiting for graph 'sentinel' (ha_util.py:652)
+2026-12-28 11:46:12 [    INFO] sentinel setup: waiting for 3 Person vertices, count=0, last result: [{"<SUMMARY>":"created 3 vertices, created 0 edges."}] (ha_util.py:700)
+2026-12-28 11:46:13 [    INFO] sentinel setup: graph 'sentinel' ready, Person count=3 (ha_util.py:690)
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:33:08 [    INFO] Leader elected: node 0 (test_ha_chaos.py:121)
+2026-12-28 11:46:13 [    INFO] Leader elected: node 0 (test_ha_chaos.py:121)
 PASSED                                                                   [  9%]
 test_ha_chaos.py::TestHAElection::test_each_node_responds_to_cluster_info PASSED [ 18%]
 test_ha_chaos.py::TestHAElection::test_only_one_leader PASSED            [ 27%]
 test_ha_chaos.py::TestHAFailover::test_follower_restart 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:33:08 [    INFO] Killing follower node 1 (test_ha_chaos.py:173)
-2026-12-28 11:33:10 [    INFO] Restarting follower node 1 (test_ha_chaos.py:180)
+2026-12-28 11:46:13 [    INFO] Killing follower node 1 (test_ha_chaos.py:173)
+2026-12-28 11:46:15 [    INFO] Restarting follower node 1 (test_ha_chaos.py:180)
 PASSED                                                                   [ 36%]
 test_ha_chaos.py::TestHAFailover::test_leader_restart 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:33:32 [    INFO] Killing leader node 0 (test_ha_chaos.py:190)
-2026-12-28 11:33:40 [    INFO] New leader elected: node 1 (test_ha_chaos.py:197)
-2026-12-28 11:33:42 [    INFO] Restarting old leader node 0 (test_ha_chaos.py:202)
+2026-12-28 11:46:37 [    INFO] Killing leader node 0 (test_ha_chaos.py:190)
+2026-12-28 11:46:42 [    INFO] New leader elected: node 1 (test_ha_chaos.py:197)
+2026-12-28 11:46:44 [    INFO] Restarting old leader node 0 (test_ha_chaos.py:202)
 PASSED                                                                   [ 45%]
 test_ha_chaos.py::TestHAFailover::test_leader_catch_up_after_restart 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:34:05 [    INFO] Killing and restarting leader node 1 (test_ha_chaos.py:212)
+2026-12-28 11:47:07 [    INFO] Killing and restarting leader node 1 (test_ha_chaos.py:212)
 PASSED                                                                   [ 54%]
 test_ha_chaos.py::TestHAFailover::test_two_node_quorum_lives 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:34:11 [    INFO] Killing follower 1, expecting 2-node quorum (test_ha_chaos.py:225)
-2026-12-28 11:34:14 [    INFO] Two-node quorum still committing writes (test_ha_chaos.py:232)
+2026-12-28 11:47:13 [    INFO] Killing follower 1, expecting 2-node quorum (test_ha_chaos.py:225)
+2026-12-28 11:47:16 [    INFO] Two-node quorum still committing writes (test_ha_chaos.py:232)
 PASSED                                                                   [ 63%]
 test_ha_chaos.py::TestHAWriteSurvival::test_write_survives_leader_kill 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:34:15 [    INFO] Killing leader node 0 (test_ha_chaos.py:250)
+2026-12-28 11:47:17 [    INFO] Killing leader node 0 (test_ha_chaos.py:250)
 PASSED                                                                   [ 72%]
 test_ha_chaos.py::TestHANetworkPartition::test_multiple_leader_restarts_stable 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:34:29 [    INFO] Round 0: killing leader 1 (test_ha_chaos.py:282)
-2026-12-28 11:34:36 [    INFO] Round 1: killing leader 2 (test_ha_chaos.py:282)
+2026-12-28 11:47:31 [    INFO] Round 0: killing leader 1 (test_ha_chaos.py:282)
+2026-12-28 11:47:41 [    INFO] Round 1: killing leader 2 (test_ha_chaos.py:282)
 PASSED                                                                   [ 81%]
 test_ha_chaos.py::TestHACrashLoop::test_crash_loop_single_node 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:34:46 [    INFO] Crash-looping node 2 (4 iterations) (test_ha_chaos.py:306)
+2026-12-28 11:47:51 [    INFO] Crash-looping node 1 (4 iterations) (test_ha_chaos.py:306)
 PASSED                                                                   [ 90%]
 test_ha_chaos.py::TestHAWriteSurvivalCounter::test_counter_survives_failover 
 -------------------------------- live log call ---------------------------------
-2026-12-28 11:35:09 [    INFO] Killing leader 1 for counter validation (test_ha_chaos.py:346)
+2026-12-28 11:48:18 [    INFO] Killing leader 0 for counter validation (test_ha_chaos.py:346)
 PASSED                                                                   [100%]
 ------------------------------ live log teardown -------------------------------
-2026-12-28 11:35:15 [    INFO] Stopping HA cluster (test_ha_chaos.py:90)
+2026-12-28 11:48:26 [    INFO] Stopping HA cluster (test_ha_chaos.py:90)
 
 
-======================== 11 passed in 136.70s (0:02:16) ========================
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
+======================== 11 passed in 141.91s (0:02:21) ========================
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:39077 yet, server_id=2
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:39077 yet, server_id=2
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:39077 yet, server_id=2
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:39077 yet, server_id=2
+[RpcSingleClient] RpcSingleClient Connection Exception
+[RpcSingleClient] RpcSingleClient Connection Exception
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R1][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R2][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R3][E112]Not connected to 127.0.0.1:44047 yet, server_id=0
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R1][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R2][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R3][E112]Not connected to 127.0.0.1:44047 yet, server_id=0
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:39077 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:39077 yet, server_id=2
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R1][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R2][E112]Not connected to 127.0.0.1:44047 yet, server_id=0 [R3][E112]Not connected to 127.0.0.1:44047 yet, server_id=0
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
+rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R1][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R2][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209 [R3][E112]Not connected to 127.0.0.1:43865 yet, server_id=17179869209
 [RpcSingleClient] RpcSingleClient Connection Exception
 [RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43025 yet, server_id=0 [R1][E112]Not connected to 127.0.0.1:43025 yet, server_id=0 [R2][E112]Not connected to 127.0.0.1:43025 yet, server_id=0 [R3][E112]Not connected to 127.0.0.1:43025 yet, server_id=0
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R1][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R2][E112]Not connected to 127.0.0.1:44451 yet, server_id=2 [R3][E112]Not connected to 127.0.0.1:44451 yet, server_id=2
-[RpcSingleClient] RpcSingleClient Connection Exception
-[RpcSingleClient] RpcSingleClient Connection Exception
-[RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-[RpcSingleClient] RpcSingleClient Connection Exception
-[RpcSingleClient] RpcSingleClient Connection Exception
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-rpc exception: Connection failed: [E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R1][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R2][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796 [R3][E112]Not connected to 127.0.0.1:43019 yet, server_id=25769803796
-[RpcSingleClient] RpcSingleClient Connection Exception
-[RpcSingleClient] RpcSingleClient Connection Exception
-HA_CHAOS_FINAL5_RC=0
+HA_CHAOS_FINAL6_RC=0
