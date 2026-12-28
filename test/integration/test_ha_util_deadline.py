@@ -164,6 +164,33 @@ def test_handle_rpc_recomputes_remaining_after_construction(tmp_path, monkeypatc
     assert state["timeout"] == DEFAULT_TIMEOUT_MS
 
 
+def test_handle_rpc_bounds_logout_when_construction_exhausts_deadline(tmp_path, monkeypatch):
+    state, _ = _install_fake_binding(monkeypatch, construction_delay=0.2)
+    handle = ha_util.HAHandle(str(tmp_path / "ha"))
+    try:
+        handle.rpc(0, retries=1, deadline=time.monotonic() + 0.05)
+        raise AssertionError("rpc unexpectedly succeeded")
+    except RuntimeError as err:
+        assert "deadline" in str(err).lower()
+    # Timeout is restored globally, and logout ran with a tiny bounded budget
+    # instead of the pre-construction timeout.
+    assert state["timeout"] == DEFAULT_TIMEOUT_MS
+    assert state["logouts"] and state["logouts"][0] <= 10
+
+
+def test_handle_rpc_failed_validation_bounds_logout(tmp_path, monkeypatch):
+    state, _ = _install_fake_binding(monkeypatch, ok=False)
+    handle = ha_util.HAHandle(str(tmp_path / "ha"))
+    try:
+        handle.rpc(0, retries=1, deadline=time.monotonic() + 0.5)
+        raise AssertionError("rpc unexpectedly succeeded")
+    except RuntimeError:
+        pass
+    assert state["timeout"] == DEFAULT_TIMEOUT_MS
+    assert state["validate"] and state["validate"][0][0] <= 0.5
+    assert state["logouts"] and state["logouts"][0] <= 500
+
+
 def test_cypher_on_leader_bounds_logout_and_restores_timeout(monkeypatch):
     state, FakeClient = _install_fake_binding(monkeypatch)
 

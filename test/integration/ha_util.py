@@ -317,7 +317,7 @@ class HAHandle(object):
                     if left <= 0:
                         raise RuntimeError("deadline exceeded during client construction")
                     _set_rpc_timeout_ms(int(left * 1000))
-                    validate_timeout = max(0.01, min(5.0, left))
+                    validate_timeout = max(0.001, min(5.0, left))
                 ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=validate_timeout)
                 if ok:
                     return c
@@ -326,7 +326,12 @@ class HAHandle(object):
                 last = exc
             finally:
                 if c is not None and not ok:
-                    # Still under the bounded timeout: log out before restoring.
+                    # Recompute before cleanup: construction or validation may
+                    # have consumed the budget, so logout must not fall back to
+                    # the pre-construction timeout.
+                    if deadline is not None:
+                        left = deadline - time.monotonic()
+                        _set_rpc_timeout_ms(int(max(0.001, left) * 1000))
                     try:
                         c.logout()
                     except Exception:  # noqa: BLE001
@@ -453,7 +458,7 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
                     break
                 _set_rpc_timeout_ms(int(left * 1000))
                 ok, result = c.callCypher(
-                    script, graph, timeout=max(0.01, min(timeout, left)))
+                    script, graph, timeout=max(0.001, min(timeout, left)))
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
