@@ -486,20 +486,111 @@ SENTINEL_CHECK = "MATCH (n:Person) RETURN count(n) AS cnt"
 def setup_sentinel(cluster, timeout=20.0):
     """Idempotently create the sentinel graph, its labels and initial data.
 
-    Failures from a previous run (graph/label already exists) are ignored, so
-    the fixture can be module-scoped and re-run safely.
+    Every statement goes through cypher_on_leader, and each stage is bounded by
+    one overall deadline passed down to the helper. createGraph replicates
+    asynchronously, so the graph is polled until it is visible before any
+    schema statement runs, and the seed statement runs only after an observed
+    zero count. Returns only when the graph holds exactly SENTINEL_VERTICES
+    Person vertices; raises RuntimeError if the deadline expires first.
     """
-    leader_id, client = wait_for_leader(cluster, timeout=timeout)
-    statements = [("default", SENTINEL_CREATE)]
-    statements += [("sentinel", stmt) for stmt in SENTINEL_SCHEMA]
-    statements.append(("sentinel", SENTINEL_DATA))
-    for graph, stmt in statements:
+    budget = max(60.0, timeout)
+    deadline = time.time() + budget
+
+    def remaining():
+        return deadline - time.time()
+
+    def run(stmt, graph=SENTINEL_GRAPH):
+        left = remaining()
+        if left <= 0:
+            return False, "setup deadline exceeded"
+        return cypher_on_leader(cluster, stmt, graph=graph, timeout=min(timeout, left),
+                                  leader_timeout=left)
+
+    def column(result, *names):
+        """Read named fields, positional rows, or a plain list of values."""
         try:
-            ok, result = client.callCypher(stmt, graph, timeout=timeout)
-            if not ok:
-                LOG.info("sentinel setup (ignored): %s -> %s", stmt, result)
-        except Exception as exc:  # noqa: BLE001
-            LOG.info("sentinel setup (ignored): %s -> %s", stmt, exc)
+            rows = json.loads(result)
+        except (ValueError, TypeError):
+            rows = result
+        if not isinstance(rows, list):
+            rows = [rows]
+        for row in rows:
+            if isinstance(row, dict):
+                for name in names:
+                    if name in row:
+                        yield row[name]
+                        break
+            elif isinstance(row, list):
+                if row:
+                    yield row[0]
+            else:
+                yield row
+
+    # createGraph is replicated asynchronously. Retry on any failure (not just
+    # "already exist"): a failed call may still have committed, so the
+    # visibility poll below is the authoritative success check.
+    LOG.info("sentinel setup: creating graph %r", SENTINEL_GRAPH)
+    result = None
+    while remaining() > 0:
+        ok, result = run(SENTINEL_CREATE, "default")
+        if ok or "already exist" in str(result).lower():
+            break
+        LOG.info("sentinel setup: createGraph attempt failed: %s", result)
+        time.sleep(1)
+
+    LOG.info("sentinel setup: waiting for graph %r", SENTINEL_GRAPH)
+    while remaining() > 0:
+        ok, result = run("CALL dbms.graph.listGraphs()", "default")
+        if ok and SENTINEL_GRAPH in column(result, "graph_name", "name"):
+            break
+        time.sleep(1)
+    else:
+        raise RuntimeError(
+            "graph %r not visible after %.0fs; last result: %r"
+            % (SENTINEL_GRAPH, budget, result))
+
+    # After a leader change, a schema write can still report "No such graph".
+    for stmt in SENTINEL_SCHEMA:
+        while remaining() > 0:
+            ok, result = run(stmt)
+            if ok or "already exist" in str(result).lower():
+                break
+            LOG.info("sentinel setup: retrying %s: %s", stmt, result)
+            time.sleep(1)
+        else:
+            raise RuntimeError(
+                "graph %r: %s failed; last result: %r" % (SENTINEL_GRAPH, stmt, result))
+
+    # Seed only after an observed zero count so the fixture stays idempotent.
+    # If a seed attempt fails and the graph still looks empty after a few polls
+    # it is retried; a successful seed is never issued twice because the next
+    # poll sees SENTINEL_VERTICES.
+    seeded_ok = False
+    seed_attempted = False
+    zero_polls = 0
+    count = None
+    while remaining() > 0:
+        ok, result = run(SENTINEL_CHECK)
+        value = next(column(result, "cnt"), None) if ok else None
+        if str(value).isdecimal():
+            count = int(value)
+            if count == SENTINEL_VERTICES:
+                LOG.info("sentinel setup: graph %r ready, Person count=%d",
+                         SENTINEL_GRAPH, count)
+                return
+            if count == 0:
+                zero_polls += 1
+                if not seeded_ok and (not seed_attempted or zero_polls >= 5):
+                    ok, result = run(SENTINEL_DATA)
+                    seeded_ok = ok or "already exist" in str(result).lower()
+                    seed_attempted = True
+                    zero_polls = 0
+        LOG.info("sentinel setup: waiting for %d Person vertices, count=%s, last result: %s",
+                 SENTINEL_VERTICES, count, result)
+        time.sleep(1)
+    raise RuntimeError(
+        "graph %r: expected %d Person vertices, observed count=%s, last result: %r"
+        % (SENTINEL_GRAPH, SENTINEL_VERTICES, count, result))
 
 
 LOG = logging.getLogger(__name__)
