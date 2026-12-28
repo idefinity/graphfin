@@ -535,6 +535,39 @@ TEST_F(TestSeriesStore, AsOfRejectsKeyHeaderMismatchAndPartialMeasures) {
         SeriesStore::DecodeBucket(partial_encoded.data(), partial_encoded.size(), cols, &decoded));
 }
 
+TEST_F(TestSeriesStore, AsOfRejectsCrossKindForgedKey) {
+    // A key whose length and trailing field id/timestamp parse as an edge key
+    // but whose leading bytes are a vertex field prefix must not be accepted
+    // for a vertex read: only the full canonical key is valid.
+    const std::vector<MeasureColumn> cols = OhlcColumns();
+    SeriesSession session(dir_);
+    const ElementKey v = ElementKey::FromVertex(1);
+
+    Bucket bucket;
+    bucket.first_ts = kUsPerDay;
+    bucket.measure_ids = {0, 1, 2, 3, 4};
+    bucket.timestamps = {kUsPerDay};
+    bucket.columns.assign(5, std::vector<MeasureValue>(1, D(1.0)));
+    std::string encoded;
+    ASSERT_TRUE(SeriesStore::EncodeBucket(bucket, cols, kDefaultPolicy, &encoded));
+
+    const ElementKey edge = ElementKey::FromEdge(lgraph_api::EdgeUid(1, 2, 3, 4, 5));
+    std::string forged;
+    SeriesStore::MakeBucketKey(edge, 0, kUsPerDay, &forged);
+    std::string vertex_prefix;
+    SeriesStore::MakeFieldPrefix(v, 0, &vertex_prefix);
+    ASSERT_LT(vertex_prefix.size(), forged.size());
+    forged.replace(0, vertex_prefix.size(), vertex_prefix);
+
+    session.series().Table()->SetValue(session.txn(), Value::ConstRef(forged),
+                                       Value::ConstRef(encoded), true);
+    session.Commit();
+
+    Point point;
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, kMaxTs, cols, &point));
+    EXPECT_FALSE(session.series().AsOf(session.txn(), v, 0, kUsPerDay, cols, &point));
+}
+
 TEST_F(TestSeriesStore, NullMeasuresRoundTrip) {
     SeriesSession session(dir_);
     const ElementKey v = ElementKey::FromVertex(5);

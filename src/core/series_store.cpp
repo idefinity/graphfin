@@ -860,15 +860,13 @@ bool SeriesStore::AsOf(KvTransaction& txn, const ElementKey& elem, uint16_t fiel
     if (!DecodeBucket(stored.Data(), stored.Size(), columns, &bucket)) return false;
     if (bucket.PointCount() == 0) return true;
 
-    // The key's suffix and the header's first timestamp must agree. A
-    // mismatched pair is corruption: returning a normal miss for it would hide
-    // the damage.
-    uint16_t key_field_id = 0;
-    int64_t key_bucket_start = 0;
-    if (!ParseBucketKey(Value::ConstRef(key), &key_field_id, &key_bucket_start) ||
-        key_field_id != field_id || key_bucket_start != bucket.first_ts) {
-        return false;
-    }
+    // The key must be the canonical key for this element, field and the
+    // header's first timestamp. Comparing only a parsed field id/timestamp
+    // would let a key of the other element kind pass when its length and
+    // prefix bytes happen to line up. A mismatch is corruption, not a miss.
+    std::string expected_key;
+    MakeBucketKey(elem, field_id, bucket.first_ts, &expected_key);
+    if (key != expected_key) return false;
 
     const auto after = std::upper_bound(bucket.timestamps.begin(), bucket.timestamps.end(), t);
     if (after == bucket.timestamps.begin()) return true;
