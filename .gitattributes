@@ -1,3 +1,3 @@
 # Archived gate output is preserved byte-for-byte (raw logs contain trailing
 # spaces, and the CMakeCache copies must match their manifest checksums).
-release/evidence/** -whitespace
+release/evidence/** -whitespace -text
