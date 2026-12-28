@@ -236,17 +236,22 @@ void register_liblgraph_client_python(pybind11::module& m) {
 
     c.def("logout", &LGraphPythonClient::Logout, "Execute unbind token\n");
 
-    // Bounds the brpc transport timeout for RPC clients created afterwards.
-    // The C++ default is one hour; callers with their own deadline (for
-    // example the HA test helpers) can lower it by calling this before
-    // creating a client.
+    // Bounds the brpc transport timeout for RPC calls. The C++ default is one
+    // hour; callers with their own deadline (for example the HA test helpers)
+    // can lower it before creating or using a client. Returns the previous
+    // value so the caller can restore it.
     m.def("set_rpc_timeout_ms", [](int timeout_ms) {
         if (timeout_ms <= 0) {
             throw std::invalid_argument("timeout_ms must be positive");
         }
+        const int previous = lgraph::FLAGS_timeout_ms;
         lgraph::FLAGS_timeout_ms = timeout_ms;
-    }, "Set the RPC transport timeout in milliseconds for clients created afterwards\n",
+        return previous;
+    }, "Set the RPC transport timeout in milliseconds; returns the previous value\n",
     pybind11::arg("timeout_ms"));
+    m.def("get_rpc_timeout_ms", []() {
+        return lgraph::FLAGS_timeout_ms;
+    }, "Current RPC transport timeout in milliseconds\n");
 }
 
 PYBIND11_MODULE(liblgraph_client_python, m) {

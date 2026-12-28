@@ -286,9 +286,9 @@ class HAHandle(object):
         a local `RETURN 1` (no master contact).
 
         `deadline` is an optional `time.monotonic()` timestamp: no connection
-        attempt or sleep starts after it expires, and when the binding supports
-        it the brpc transport timeout is lowered to the remaining budget before
-        the client (and its login RPC) is constructed.
+        attempt or sleep starts after it expires, and while the client is
+        built and validated the native brpc transport timeout is lowered to
+        the remaining budget (then restored before returning).
         """
         import liblgraph_client_python
         if node_id in self._frozen:
@@ -301,17 +301,39 @@ class HAHandle(object):
                 left = deadline - time.monotonic()
                 if left <= 0:
                     break
-                _set_rpc_timeout_ms(max(1, int(left * 1000)))
+            before = _get_rpc_timeout_ms()
+            c = None
+            ok = False
             try:
+                if deadline is not None:
+                    _set_rpc_timeout_ms(int(left * 1000))
                 c = liblgraph_client_python.client(
                     host, DEFAULT_USER, DEFAULT_PASSWORD)
-                validate_timeout = 5.0 if left is None else max(0.01, min(5.0, left))
+                validate_timeout = 5.0
+                if deadline is not None:
+                    # Recompute after construction: the login and channel setup
+                    # may already have consumed most of the budget.
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise RuntimeError("deadline exceeded during client construction")
+                    _set_rpc_timeout_ms(int(left * 1000))
+                    validate_timeout = max(0.01, min(5.0, left))
                 ok, _ = c.callCypher("RETURN 1 AS ok", "default", timeout=validate_timeout)
                 if ok:
                     return c
                 last = "client created but not usable"
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 last = exc
+            finally:
+                if c is not None and not ok:
+                    # Still under the bounded timeout: log out before restoring.
+                    try:
+                        c.logout()
+                    except Exception:  # noqa: BLE001
+                        pass
+                    c = None
+                if before is not None:
+                    _set_rpc_timeout_ms(before)
             if deadline is not None:
                 left = deadline - time.monotonic()
                 if left <= 0:
@@ -329,22 +351,33 @@ class HAHandle(object):
 
 # Public helpers -------------------------------------------------------------
 
+def _get_rpc_timeout_ms():
+    """Current native RPC transport timeout in ms, or None if unsupported."""
+    try:
+        import liblgraph_client_python
+    except ImportError:
+        return None
+    getter = getattr(liblgraph_client_python, "get_rpc_timeout_ms", None)
+    if getter is None:
+        return None
+    return getter()
+
+
 def _set_rpc_timeout_ms(milliseconds):
     """Lower the native RPC transport timeout when the binding exposes it.
 
     The C++ RpcSingleClient defaults to a one-hour brpc timeout. New bindings
     provide set_rpc_timeout_ms(); older ones are left at the default.
-    Returns True when the setting was applied.
+    Returns the previous timeout in ms, or None when unsupported.
     """
     try:
         import liblgraph_client_python
     except ImportError:
-        return False
+        return None
     setter = getattr(liblgraph_client_python, "set_rpc_timeout_ms", None)
     if setter is None:
-        return False
-    setter(int(milliseconds))
-    return True
+        return None
+    return setter(int(max(1, milliseconds)))
 
 
 def cypher_all(nodes, script, graph="default", timeout=10):
@@ -408,30 +441,33 @@ def cypher_on_leader(handle, script, graph="default", timeout=15,
             left = deadline - time.monotonic()
             if left <= 0:
                 break
-            c = None
             try:
                 c = handle.rpc(i, retries=2, deadline=deadline)
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
-            left = deadline - time.monotonic()
-            if left <= 0:
-                try:
-                    c.logout()
-                except Exception:  # noqa: BLE001
-                    pass
-                break
+            previous = _get_rpc_timeout_ms()
             try:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    break
+                _set_rpc_timeout_ms(int(left * 1000))
                 ok, result = c.callCypher(
                     script, graph, timeout=max(0.01, min(timeout, left)))
             except Exception as exc:  # noqa: BLE001
                 last = exc
                 continue
             finally:
+                # Bound the cleanup RPCs by the remaining budget too; an
+                # expired attempt gets a 1 ms transport timeout.
+                left = deadline - time.monotonic()
+                _set_rpc_timeout_ms(int(max(0.001, left) * 1000))
                 try:
                     c.logout()
                 except Exception:  # noqa: BLE001
                     pass
+                if previous is not None:
+                    _set_rpc_timeout_ms(previous)
             if time.monotonic() >= deadline:
                 return False, "deadline exceeded"
             if ok or "already" in str(result).lower():
