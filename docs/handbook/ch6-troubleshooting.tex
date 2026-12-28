@@ -1,0 +1,159 @@
+\chapter{故障诊断与排错}
+
+本章从管理员最常遇到的症状出发，给出定位顺序、错误文本对照，以及一个真实的误判案例。
+
+\section{诊断决策树}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.88,transform shape]
+  \node[gfb] (s) at (0,5.2) {服务不可用？};
+  \node[gfb] (p) at (3.4,6.2) {端口 / 进程};
+  \node[gfb] (l) at (3.4,4.2) {日志 FATAL};
+  \node[gfb] (w) at (6.8,6.2) {写入被拒？};
+  \node[gfb] (r) at (6.8,4.2) {读取为空？};
+  \node[gfb] (h) at (10.2,5.2) {Not a leader};
+  \node[gfb] (m) at (10.2,3.1) {内存增长};
+  \draw[gfedge] (s)--(p); \draw[gfedge] (s)--(l);
+  \draw[gfedge] (l)--(w); \draw[gfedge] (p)--(w);
+  \draw[gfedge] (w)--(r); \draw[gfedge] (w)--(h);
+  \draw[gfedge] (r)--(m);
+  \node[note] at (3.4,6.75) {docker ps / curl};
+  \node[note] at (3.4,3.55) {verbose 级别};
+  \node[note] at (6.8,6.75) {检查 leader 与多数派};
+  \node[note] at (6.8,3.55) {检查 JSON 解码与窗口};
+  \node[note] at (10.2,4.6) {轮换节点重试};
+  \node[note] at (10.2,2.45) {检查 \cmd{max_open_graphs}};
+\end{tikzpicture}
+\caption{常见症状的定位顺序}
+\label{fig:troubleshoot-tree}
+\end{figure}
+
+\section{稳定错误文本对照}
+
+以下错误文本由测试固定断言，可用于快速分类。完整列表见
+\file{docs/architecture/09-series-client-contracts.md}。
+
+\begin{table}[htbp]
+\centering
+\caption{序列相关错误与处理建议}
+\label{tab:errors}
+\begin{tabularx}{\textwidth}{@{}p{5.6cm}X@{}}
+\toprule
+\textbf{错误文本（片段）} & \textbf{处理建议}\\
+\midrule
+\cmd{value for measure '...' must match its declared type} & 检查度量类型；LIST/MAP 不能作为度量值\\
+\cmd{bucket_max_points must be in [1, 1000000]} & 修正建字段选项，越界值会被拒绝\\
+\cmd{unknown option} & 选项名拼写错误或版本不支持\\
+\cmd{timestamp out of DATETIME range} & 时间戳必须落在 DATETIME 域内\\
+\cmd{Series field [...] has no measure [...]} & \cmd{series.update} 引用了未声明度量\\
+\cmd{No such graph: ...} & 图尚未可见；创建是异步复制的，需轮询 \cmd{listGraphs}\\
+\cmd{Not a leader.} & 客户端发现的主节点已易主；轮换节点重试\\
+\cmd{series.append_batch accepts at most 100000 points per call} & 分批写入\\
+\cmd{point map needs a 'ts' entry} & 每个点必须带 \cmd{ts}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cbox}[错误文本是稳定契约]
+这些文本被 golden 测试与 REST 测试断言。不要通过模糊匹配或改文案来“绕过”错误。
+\end{cbox}
+
+\section{结果解析的常见误区}
+
+\begin{table}[htbp]
+\centering
+\caption{结果单元在不同协议上的表现}
+\label{tab:wire}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{3.4cm}X@{}}
+\toprule
+\textbf{表达式} & \textbf{REST / Bolt} & \textbf{RPC JSON}\\
+\midrule
+\cmd{series.at} 命中 & JSON 文本映射 & 结构化对象\\
+\cmd{series.at} 未命中 & \cmd{null} & \cmd{null}\\
+\cmd{series.range} 空窗 & 字符串 \cmd{"[]"} & 数组 \cmd{[]}\\
+\cmd{RETURN []} & 字符串 \cmd{"[]"} & 数组 \cmd{[]}\\
+\cmd{RETURN {}} & 字符串 \cmd{"{}"} & 对象 \cmd{{ }}\\
+INT64 极大值 & 精确传输 & 精确传输；JS 需按字符串处理\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warnbox}[不要用内容猜类型]
+字符串属性 \cmd{'{"a":1}'} 与 JSON 文本长得一样，必须按声明类型处理。
+REST/Bolt 客户端应对集合列固定调用 \cmd{json.loads}。
+\end{warnbox}
+
+\section{案例：HA Chaos 的确定性失败}
+
+这是一个值得管理员记住的误判案例：表面上看像 HA 引擎丢失写入，实际是测试脚手架的初始化竞态。
+
+\subsection{症状}
+
+11 个 chaos 用例中 7 个失败，全部是“节点宕机期间本该被接受的写请求未被接受”。
+\cmd{cypher_on_leader} 已轮换三个节点重试 90 秒，仍然失败。
+两次独立运行结果完全一致，说明不是随机抖动。
+
+\subsection{定位过程}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9,transform shape]
+  \node[gfb] (a) at (0,3.6) {七个写用例失败};
+  \node[gfb] (b) at (3.2,3.6) {保留节点日志};
+  \node[gfb] (c) at (6.4,3.6) {发现 2 节点 conf};
+  \node[gfb] (d) at (9.6,3.6) {误以为副本组异常};
+  \node[gfbg] (e) at (6.4,1.3) {真正原因};
+  \node[note] at (9.6,2.9) {teardown 的 RemovePeerRequest};
+  \draw[gfedge] (a)--(b); \draw[gfedge] (b)--(c); \draw[gfedge] (c)--(d);
+  \draw[gfedge,ibmred] (d)--(e);
+  \node[note] at (4.7,0.65) {createGraph 异步可见 + leader 易主，错误被 setup 日志吞掉};
+\end{tikzpicture}
+\caption{从误判到根因的定位路径}
+\label{fig:ha-misdiagnosis}
+\end{figure}
+
+\subsection{根因}
+
+\file{test/integration/ha_util.py} 的 \cmd{setup_sentinel()} 用 \cmd{wait_for_leader()} 拿到的单个客户端，
+连续完成建图、建 schema、写种子数据。两个竞态依次发生：
+
+\begin{enumerate}[leftmargin=1.3em]
+\item \cmd{createGraph} 异步复制，\cmd{callCypher} 返回 \cmd{ok=True} 时图还不可见；
+  下一条 schema 报 \cmd{No such graph: sentinel}。
+\item 被发现为 leader 的客户端可能已易主；schema 报 \cmd{Not a leader.}。
+\end{enumerate}
+
+两类失败都被 \cmd{sentinel setup (ignored)} 日志吞掉。chaos 用例随后写进一个没有 \cmd{Person}
+标签、没有种子数据的图。\cmd{cypher_on_leader} 只对 \cmd{Not a leader} 重试，
+\cmd{No such graph} 类错误第一次就返回失败。
+
+\subsection{验证与现状}
+
+把 setup 语句全部改为走 \cmd{cypher_on_leader}，并轮询 \cmd{listGraphs} 与哨兵计数直到可见后，
+同一批二进制上 chaos 从 4/11 变为 11/11，窄 HA 门禁仍 2/2。
+这证明问题在测试脚手架。修复当前只存在于本地分支 \cmd{hotfix/ha-chaos-sentinel-setup} @ \file{be9c4c4c}，
+尚未推送或合并。生产判断请以合并后的证据为准。
+
+\begin{notebox}[排障经验]
+节点日志里的“2 节点 conf”和“leader step-down”出现在测试失败之后的 teardown 阶段，
+属于误导性旁证。判断因果顺序，比看到异常关键字更重要。
+\end{notebox}
+
+\section{证据收集清单}
+
+提交问题时应同时提供以下内容，否则无法复现：
+
+\begin{enumerate}[leftmargin=1.3em]
+\item 源提交哈希与 \cmd{git status} 是否干净；
+\item 二进制哈希、镜像 ID 与构建参数；
+\item 客户端协议（REST / RPC / Bolt）与驱动版本；
+\item 完整错误文本与发生时间；
+\item 相关节点日志（保留到 teardown 之前）；
+\item 数据目录快照或可复现的最小数据集。
+\end{enumerate}
+
+正式门禁会记录 \cmd{source.commit}、\cmd{source.dirty}、二进制哈希与 XML 结果。
+手工排错也应遵循同样的证据标准。
+
+\FloatBarrier

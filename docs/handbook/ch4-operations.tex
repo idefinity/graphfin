@@ -1,0 +1,248 @@
+\chapter{安装、配置与日常运维}
+
+本章给出从零启动一个评估实例所需的最小操作集。所有示例都在独立目录和独立容器中进行，
+不修改源代码树。
+
+\section{部署形态}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.02,transform shape]
+  \draw[rounded corners=5pt,thick,draw=ibmblue,fill=ibmlight2!40]
+    (-0.4,-0.4) rectangle (10.8,5.6);
+  \node[anchor=west,font=\bfseries\color{ibmblue}] at (0,5.25){评估主机 / 容器};
+  \node[gfb] (app) at (1.6,3.7) {应用};
+  \node[gfb] (srv) at (5.1,3.7) {\cmd{lgraph_server}};
+  \node[gfb] (db) at (8.8,3.7) {/data\\LMDB + 元数据};
+  \draw[gfedge] (app)--node[note,above]{Cypher / Bolt / RPC}(srv);
+  \draw[gfedge] (srv)--node[note,above]{单图事务}(db);
+  \node[note] at (5.1,2.5) {HTTP 7071 \quad RPC 9091 \quad Bolt 7687};
+  \node[note] at (8.8,2.5) {命名卷持久保存};
+  \node[gfbg] (ok) at (5.1,1.1) {健康检查 / 监控端点};
+  \draw[gfedge,dashed] (srv)--(ok);
+\end{tikzpicture}
+\caption{单节点评估部署}
+\label{fig:deploy-single}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{默认端口与用途}
+\label{tab:ports}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{2.2cm}X@{}}
+\toprule
+\textbf{端口} & \textbf{协议} & \textbf{用途}\\
+\midrule
+7071 & HTTP / REST & Cypher 执行、管理过程、Web 控制台\\
+9091 & RPC & 原生客户端路径（\cmd{enable_rpc=true}）\\
+7687 & Bolt & Neo4j 驱动兼容路径，需显式启用\\
+-- & Bolt Raft & \cmd{bolt_raft_port>0} 时启用，复制 Bolt \cmd{Run} 消息\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{warnbox}[不要直接暴露到公网]
+示例配置使用继承的开发凭据。对外提供服务前，必须建立自己的账号、角色与访问策略，
+并限制端口来源。启用 \cmd{ssl_auth} 时还需要正确部署服务端证书与密钥。
+\end{warnbox}
+
+\section{启动服务}
+
+项目提供了两种可用形态：用编译镜像直接跑服务，或用本地已构建的运行时镜像。
+后者不含构建步骤，适合只做功能评估。
+
+\begin{lstlisting}[language=bash,caption={使用本地运行时镜像启动}]
+docker run -d --name graphfin \
+  -p 7071:7071 -p 9091:9091 -p 7687:7687 \
+  -v graphfin-data:/data \
+  graphfin/graphfin:0.1.0-alpha
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash,caption={使用编译镜像启动开发服务}]
+docker run --rm --name graphfin-dev \
+  -p 127.0.0.1:7070:7070 -p 127.0.0.1:9090:9090 \
+  -v "$PWD:/workspace:ro" -v graphfin-dev-data:/var/lib/graphfin \
+  -w /workspace/build/output \
+  -e LD_LIBRARY_PATH=/workspace/build/output:/usr/local/lib64/lgraph:/usr/local/lib64:/usr/local/lib:/usr/lib/jvm/java-11-openjdk/lib/server \
+  graphfin-compile-arm64:local ./lgraph_server \
+  -c lgraph_standalone.json --directory /var/lib/graphfin \
+  --host 0.0.0.0 --port 7070 --rpc_port 9090 --enable_rpc true
+\end{lstlisting}
+
+\begin{cbox}[镜像边界]
+上游 TuGraph 运行时镜像\textbf{不含} GraphFin 的原生序列与多图改动。
+必须使用本地构建的 GraphFin 运行时镜像或自己编译的二进制。
+\end{cbox}
+
+\section{配置文件要点}
+
+配置既可用 \cmd{-c} 指定 JSON 文件，也可用命令行参数覆盖。下面给出单机与 HA 模板中的核心字段。
+
+\begin{lstlisting}[caption={\cmd{lgraph_standalone.json}（节选）}]
+{
+  "host": "0.0.0.0",
+  "port": 7071,
+  "enable_rpc": true,
+  "rpc_port": 9091,
+  "verbose": 2,
+  "log_dir": "",
+  "ssl_auth": false
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={\cmd{lgraph_ha.json}（节选）}]
+{
+  "directory": "./db",
+  "ha_bootstrap_role": 0,
+  "host": "127.0.0.1",
+  "port": 7072,
+  "enable_rpc": true,
+  "rpc_port": 9092,
+  "enable_ha": true,
+  "ha_conf": "127.0.0.1:9092",
+  "verbose": 1,
+  "web": "./resource"
+}
+\end{lstlisting}
+
+\begin{table}[htbp]
+\centering
+\caption{管理员常用启动参数}
+\label{tab:flags}
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}X@{}}
+\toprule
+\textbf{参数} & \textbf{说明}\\
+\midrule
+\cmd{--directory PATH} & 数据目录，生产环境应放在持久卷\\
+\cmd{--host / --port / --rpc_port} & 监听地址与端口\\
+\cmd{--enable_rpc true} & 启用 RPC 路径\\
+\cmd{--bolt_port N / --bolt_raft_port N} & 启用 Bolt 与 Bolt Raft\\
+\cmd{--enable_ha true / --ha_conf STR} & 启用传统 braft HA 与节点列表\\
+\cmd{--max_open_graphs N} & 打开图数量上限，内存控制首要旋钮\\
+\cmd{--graph_idle_timeout_s N} & 空闲图淘汰秒数\\
+\cmd{--lmdb_max_dbs N} & LMDB 数据库槽位预留\\
+\cmd{--verbose N} & 日志详细级别\\
+\cmd{--monitor_host HOST} & Prometheus 暴露器地址，空串表示关闭\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{快速功能验证}
+
+启动后先跑一个最小闭环：建标签、建序列字段、写点、读回。
+
+\begin{lstlisting}[language=sql,caption={30 秒验证脚本}]
+CALL db.createVertexLabel('Sensor', 'id', 'id', 'INT64', false);
+CALL db.createSeriesField('Sensor', 'readings',
+  [{name:'temperature', type:'DOUBLE'}], {}) YIELD field RETURN field;
+CREATE (s:Sensor {id:1});
+MATCH (s:Sensor {id:1})
+CALL series.append(s, 'readings',
+  {ts:datetime('2024-01-02 00:00:00'), temperature:21.5})
+YIELD written RETURN written;
+MATCH (s:Sensor {id:1}) RETURN series.latest(s, 'readings') AS latest;
+\end{lstlisting}
+
+最后一条应返回时间戳 \cmd{2024-01-02 00:00:00} 与 \cmd{temperature: 21.5}。
+两个完整示例分别是 \file{demo/SeriesTelemetry/telemetry.py} 与
+\file{demo/SeriesFinancial/financial.py}。
+
+\begin{cbox}[客户端解码]
+REST 与 Bolt 的 LIST / MAP 结果单元是以 JSON \textbf{文本}返回的。
+客户端必须对这类单元做 \cmd{json.loads}；RPC 的 JSON 便利层已自动解析。
+详情见附录与 \file{docs/architecture/09-series-client-contracts.md}。
+\end{cbox}
+
+\section{日常运维清单}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape,node distance=2.2cm]
+  \node[gfb] (a) at (0,4.6) {1. 看进程与端口};
+  \node[gfb] (b) at (4.5,4.6) {2. 看日志与错误计数};
+  \node[gfb] (c) at (9.0,4.6) {3. 看内存 / FD / 线程};
+  \node[gfb] (d) at (0,2.4) {4. 核对写入确认数};
+  \node[gfb] (e) at (4.5,2.4) {5. 备份 / 快照};
+  \node[gfb] (f) at (9.0,2.4) {6. 定期恢复演练};
+  \draw[gfedge] (a)--(b); \draw[gfedge] (b)--(c);
+  \draw[gfedge] (c)--(d); \draw[gfedge] (d)--(e); \draw[gfedge] (e)--(f);
+  \node[note] at (0,3.85) {HTTP / RPC / Bolt};
+  \node[note] at (4.5,3.85) {verbose 级别与 FATAL};
+  \node[note] at (9.0,3.85) {打开图数是主因};
+  \node[note] at (0,1.65) {关注确认与错误比};
+  \node[note] at (4.5,1.65) {快照为全服务器 O(N)};
+  \node[note] at (9.0,1.65) {在独立目录验证};
+\end{tikzpicture}
+\caption{管理员日常检查顺序}
+\label{fig:daily-check}
+\end{figure}
+
+\subsection{健康检查}
+
+\begin{lstlisting}[language=bash,caption={基础健康检查}]
+docker ps --filter name=graphfin
+docker logs --tail 200 graphfin
+curl -sS http://127.0.0.1:7071/
+\end{lstlisting}
+
+服务日志中 \cmd{FATAL} 需要立即处理；预期内的 FATAL 只应出现在配置校验测试中。
+\cmd{doctor} 预检会检查镜像、环境与依赖是否齐备：
+
+\begin{lstlisting}[language=bash]
+QA_COMPILE_IMAGE=graphfin-compile-arm64:tools \
+QA_SKIP_IMAGE_PIN=1 bash qa/local/run.sh doctor
+\end{lstlisting}
+
+\subsection{监控要点}
+
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{打开图数}：比注册图数更能解释内存变化；
+\item \textbf{RSS 与线程/FD}：长时间运行应趋于有界；本手册的浸泡观测为 26 FD、65 线程；
+\item \textbf{写入确认与错误}：确认点在图事务提交之后，复制是独立一层；
+\item \textbf{快照耗时}：随图数量线性增长，应作为维护窗口的排期依据；
+\item \cmd{--monitor_host} 可开启 Prometheus 暴露器，默认关闭。
+\end{itemize}
+
+\section{序列字段的维护操作}
+
+\begin{lstlisting}[language=sql,caption={序列字段的创建、写入与更正}]
+CALL db.createSeriesField('Sensor','readings',
+  [{name:'temperature',type:'DOUBLE'},{name:'humidity',type:'DOUBLE'}],{}) YIELD field RETURN field;
+
+CALL series.append_batch(s,'readings',[
+  {ts:datetime('2024-01-02 00:00:00'),temperature:21.5,humidity:40},
+  {ts:datetime('2024-01-02 00:01:00'),temperature:21.7,humidity:41}
+]) YIELD written, replaced RETURN written, replaced;
+
+MATCH (s:Sensor {id:1})
+CALL series.update(s,'readings',datetime('2024-01-02 00:00:00'),{temperature:22.0})
+YIELD written RETURN written;
+\end{lstlisting}
+
+\begin{warnbox}[不要依赖重放来纠错]
+重复相同的写是幂等的，但在两次写之间发生了更正时，重放旧请求会把新值覆盖回去。
+自动重试只适用于\textbf{有序独占写入}；并发可变写入应使用 \cmd{series.update_cas}。
+\cmd{clear} 与 DDL 永不自动重试。
+\end{warnbox}
+
+\section{构建与验证（可选）}
+
+评估者通常不需要构建。若需要从源码验证：
+
+\begin{lstlisting}[language=bash,caption={构建与四套门禁}]
+git clone --recursive https://github.com/ziangziangziang/graphfin.git
+cd graphfin
+CLEAN=0 JOBS=2 BUILD_TYPE=RelWithDebInfo bash qa/local/run.sh build
+bash ci/merge/run.sh unit
+bash ci/merge/run.sh smoke
+bash ci/merge/run.sh clients
+bash ci/merge/run.sh ha
+\end{lstlisting}
+
+\begin{cbox}[子模块与依赖]
+新克隆必须包含 \file{deps/etcd-raft-cpp} 的内容，否则 configure 阶段会因为没有
+\file{raft.pb.cc} 失败。\cmd{clients} 门禁需要真实的 \cmd{neo4j==4.4.6} 驱动，
+通过 \cmd{MERGE_PYTHON_DEPS} 挂载，不会自动下载。
+\end{cbox}
+
+\FloatBarrier

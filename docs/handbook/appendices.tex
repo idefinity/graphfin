@@ -1,0 +1,134 @@
+\appendix
+
+\chapter{序列过程参考}
+
+\begin{table}[htbp]
+\centering
+\caption{已注册的 \cmd{series.*} 过程}
+\label{tab:series-procs}
+\begin{tabularx}{\textwidth}{@{}p{4.0cm}X@{}}
+\toprule
+\textbf{过程} & \textbf{作用}\\
+\midrule
+\cmd{series.append} & 写入或替换一个时间点；未提供的度量变为空值\\
+\cmd{series.append_batch} & 一次调用写入多点，最多 100\,000 点；每桶只编解码一次\\
+\cmd{series.update} & 修改指定时间戳的某个度量\\
+\cmd{series.update_cas} & 按当前值比较交换；并发可变写入应使用此接口\\
+\cmd{series.clear} & 清除序列；绝不自动重试\\
+\cmd{series.at} & 精确点读取；未命中返回 \cmd{null}\\
+\cmd{series.as_of} & 截至指定时刻的最新观测（\cmd{ts <= t}）；无观测返回 \cmd{null}\\
+\cmd{series.range} & 闭区间读取；空窗返回 \cmd{[]}\\
+\cmd{series.earliest} / \cmd{series.latest} & 端点读取\\
+\cmd{series.count} / \cmd{series.mean} / \cmd{series.sum} & 计数与聚合；整数 \cmd{sum} 溢出检查\\
+\cmd{series.min} / \cmd{series.max} & 极值读取\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{notebox}[命名别名]
+下划线别名 \cmd{series_append_batch} 与点号形式等价。
+\end{notebox}
+
+\chapter{命令与路径速查}
+
+\begin{table}[htbp]
+\centering
+\caption{常用可执行文件}
+\label{tab:binaries}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}X@{}}
+\toprule
+\textbf{可执行文件} & \textbf{用途}\\
+\midrule
+\cmd{lgraph_server} & 服务进程\\
+\cmd{lgraph_cli} & 命令行客户端；通过字符串 \cmd{tugraph-db} 识别服务端\\
+\cmd{lgraph_backup} & 离线完整备份\\
+\cmd{lgraph_binlog} & 增量请求日志工具\\
+\cmd{lgraph_import} / \cmd{lgraph_export} & 批量导入导出\\
+\cmd{lgraph_validate} / \cmd{lgraph_peek} & 校验与查看\\
+\cmd{lgraph_monitor} / \cmd{lgraph_warmup} & 监控与预热\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{关键路径}
+\label{tab:paths}
+\begin{tabularx}{\textwidth}{@{}p{6.0cm}X@{}}
+\toprule
+\textbf{路径} & \textbf{说明}\\
+\midrule
+\file{src/server/lgraph_standalone.json} & 单机配置模板\\
+\file{src/server/lgraph_ha.json} & HA 配置模板\\
+\file{qa/local/run.sh} & 构建、doctor、本地服务入口\\
+\file{ci/merge/run.sh} & 四套正式门禁入口\\
+\file{test/suites.json} & 门禁套件与用例数下限\\
+\file{test/integration/} & 集成测试与 HA 脚手架\\
+\file{docs/architecture/09-series-client-contracts.md} & 线协议契约与错误目录\\
+\file{docs/testing/post-merge.md} & 完整的资格计划\\
+\file{benchmark/scaling/results/} & 多图基准原始报告\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{对标资料来源}
+
+以下均为厂商官方公开页面，访问时间 2026 年 12 月。数字为厂商自述或第三方基准页面说明，
+未经本手册复现，且各自口径不同。
+
+\begin{enumerate}[leftmargin=1.3em,itemsep=0.35em]
+\item Neo4j, ``2025: Year of AI and scalability'' 与 Infinigraph 发布页：
+  \url{https://neo4j.com/press-releases/neo4j-launches-infinigraph}；
+  \url{https://neo4j.com/whats-new-in-neo4j/}。宣称 100\,TB+ 水平扩展、多跳查询比关系库快至多 1000 倍。
+\item TuGraph, ``Performance Oriented''：
+  \url{https://tugraph-db.readthedocs.io/en/v4.5.0/2.introduction/5.characteristics/1.performance-oriented.html}；
+  GitHub \url{https://github.com/TuGraph-family/tugraph-db}。宣称支持数十 TB、每秒访问百万级顶点，
+  并引用 LDBC SNB Interactive 排名。
+\item TigerGraph, ``Internal Architecture'' 与 benchmark 页：
+  \url{https://tigergraph.com/docs/tigergraph-server/4.1/intro/internal-architecture}；
+  \url{https://tigergraph.com/benchmark}。宣称单机装载 50--150 GB/小时、20 台机器日 ingest 20 亿事件；
+  108\,TB 基准页面注明未审计。
+\item NebulaGraph, ``Nebula Graph Database Manual''：
+  \url{https://docs.nebula-graph.io/2.6.2/pdf/NebulaGraph-EN.pdf}。
+  三服务架构、RocksDB + Multi-Group Raft、按 VID 哈希分片。
+\item TimescaleDB, 官方文档与企业页面：
+  \url{https://timescale.com/data-centers}；\url{https://timescale.com/blog/timescaledb-vs-6a696248104e}。
+  宣称 400k+ 行每秒 ingest、95\% 压缩；TSBS 十亿行基准配置见原文。
+\end{enumerate}
+
+\begin{cbox}[不要跨口径比较]
+这些数字分别来自不同硬件、不同数据集、不同统计口径，其中不少是未审计的厂商自述。
+本手册引用它们仅用于说明产品定位，不用于排名或选型结论。
+\end{cbox}
+
+\chapter{术语表}
+
+\begin{description}[leftmargin=2.0em,style=nextline]
+\item[具名图（named graph）] 拥有独立 LMDB 存储与事务域的逻辑图。
+\item[序列字段（series field）] 挂在顶点或边上的原生时序字段，包含若干类型化度量。
+\item[桶（bucket）] 序列内部的存储分片，按起始时间定位，时间戳有序。
+\item[度量（measure）] 序列中的一个命名数值或字符串列，声明类型后写入。
+\item[快照（snapshot）] 在本手册中特指 \cmd{dbms.takeSnapshot()} 产生的整服务器业务快照。
+\item[LSM / B+ 树] 两种有序存储结构。上游 TuGraph 选择 B+ 树以优化读取。
+\item[Leader / Follower] Raft 组中的主节点与跟随节点；写入经主节点提交。
+\item[资格认证（qualification）] 针对具体提交、具体构建、留下可归档证据的验证活动。
+\end{description}
+
+\chapter{声明与商标}
+
+本手册按 IBM 产品说明书的版式惯例编排，例如章节编号、图题表题、提示框与声明页。
+本文档由 GraphFin 项目编写，与 IBM Corporation 没有任何隶属、赞助或授权关系。
+IBM 是 International Business Machines Corporation 的商标。
+
+GraphFin 衍生自 TuGraph 项目，采用 Apache-2.0 许可证，并保留上游版权与归属声明。
+TuGraph 的名称与商标归其各自权利人所有。Neo4j、Cypher、TigerGraph、NebulaGraph、
+TimescaleDB、PostgreSQL 等名称归各自权利人所有。
+
+本手册描述的软件处于 \textbf{0.1.0-alpha} 预发布阶段。文中性能数字受测试环境约束，
+不构成任何明示或暗示的适销性、特定用途适用性或不侵权保证。
+生产采用前应基于目标环境重新验证，并以正式发布说明为准。
+
+\begin{specbox}[文档元数据]
+文档编号：GF00-0100-00；版本：第一版；发布日期：2026 年 12 月；
+适用产品：GraphFin 0.1.0-alpha；引擎兼容基线：TuGraph 4.5.2。
+\end{specbox}

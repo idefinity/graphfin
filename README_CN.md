@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ziangziangziang/graphfin/actions/workflows/ci.yml">
-    <img src="https://github.com/ziangziangziang/graphfin/actions/workflows/ci.yml/badge.svg" alt="CI">
+  <a href="https://github.com/idefinity/graphfin/actions/workflows/ci.yml">
+    <img src="https://github.com/idefinity/graphfin/actions/workflows/ci.yml/badge.svg" alt="CI">
   </a>
   <a href="RELEASE.md">
     <img src="https://img.shields.io/badge/version-0.1.0--alpha-F2B705" alt="版本">
@@ -91,7 +91,7 @@ GraphFin 面向这样一类工作负载：先理解周围的关系，才能选�
 
 声明一个传感器，为它添加原生时序字段，再写入一条观测。
 
-在已启动的 GraphFin 服务上，选择一个新建的空图，逐条执行以下语句：
+使用当前开发版源码构建并启动 GraphFin 服务，在新建的空图中逐条执行以下语句。[候选版本](#当前验证结果) `6a7fa8a5` 尚未包含 `series.as_of`。若使用该版本，请将最后一条查询中的 `series.as_of` 换成 `series.at`，按时间戳精确查询。
 
 ```cypher
 CALL db.createVertexLabel('Sensor', 'id', 'id', 'INT64', false);
@@ -102,10 +102,11 @@ MATCH (s:Sensor {id:1})
 CALL series.append(s, 'readings',
   {ts:datetime('2024-01-02 00:00:00'), temperature:21.5})
 YIELD written RETURN written;
-MATCH (s:Sensor {id:1}) RETURN series.latest(s, 'readings') AS latest;
+MATCH (s:Sensor {id:1})
+RETURN series.as_of(s, 'readings', datetime('2024-01-02 00:00:00')) AS reading;
 ```
 
-最后一条查询返回 `2024-01-02 00:00:00` 的观测，其中 `temperature: 21.5`。这条序列属于该传感器。再为传感器、机器或站点建立关系，就可以沿着关系选择需要读取的观测。
+`series.as_of` 返回时间戳不晚于指定时刻的最新一条观测。本例恰好匹配 `2024-01-02 00:00:00` 的读数，其中 `temperature: 21.5`。这条序列属于该传感器。再为传感器、机器或站点建立关系，就可以沿着关系选择需要读取的观测。
 
 可运行的[遥测示例](demo/SeriesTelemetry/telemetry.py)和[金融示例](demo/SeriesFinancial/financial.py)展示了客户端请求、范围读取、聚合与导出。REST 和 Bolt 将集合单元格作为 JSON 文本返回；解码规则见[客户端契约](docs/architecture/09-series-client-contracts.md)。
 
@@ -127,30 +128,36 @@ MATCH (s:Sensor {id:1}) RETURN series.latest(s, 'readings') AS latest;
 
 | 项目 | 已有证据与边界 |
 | --- | --- |
-| **崩溃原子性** | 图数据和序列共享所属图的 LMDB 事务。客户端测试包含持久化模式下的 `SIGKILL` 恢复，重启后检查已确认写入的数据。在图与序列混合事务执行期间，或提交确认前后终止进程，仍是待完成的验证项。 |
+| **崩溃原子性** | 图数据和序列共享所属图的 LMDB 事务。客户端测试在持久化模式下用 `SIGKILL` 终止进程，重启后核对已确认写入的序列数据。单独运行的本地[崩溃测试](test/integration/test_restart_and_failure_recovery.py)也验证了纯图事务在写入中途被打断后，恢复时要么全部生效，要么全部回滚；图与序列混合事务在执行中途或提交确认前后的崩溃仍未验证。 |
 | **重启与恢复** | 冒烟测试重启服务后，检查多个租户图中的顶点和边观测，包括修正值和空指标。客户端测试也覆盖重启后的时序模式与数据。 |
-| **快照与还原** | 在无并发写入时生成多图快照，将其还原到独立目录，并逐项比对顶点和边的序列。客户端测试还实际调用 `lgraph_backup`。并发及中断快照的验证仍待完成。 |
+| **快照与还原** | 冒烟测试将无并发写入时生成的快照还原到新目录，并逐项比对顶点和边的序列。额外的本地[多图快照还原测试](test/integration/test_backup_restore_scale.py)对静默快照也已通过。客户端测试还实际调用 `lgraph_backup`。快照期间并发写入，以及快照或备份中途中断的行为仍需单独验证。 |
 | **淘汰与重新打开** | 四个租户图在最多同时打开两个图的配置下运行。测试检查淘汰、重新打开、修正值、过期更新被拒绝，以及删除后重建的隔离性。持有活跃读事务时的持续压力仍需进一步验证。 |
 | **HA 主节点故障** | 三节点集群在写入得到确认后失去主节点。测试检查新主节点，重启故障节点，并在每个副本上精确核对顶点和边的序列。执行中的写入、网络分区和长时间稳定性测试不在本项范围内。 |
 
-具体用例见[生命周期与快照测试](test/integration/test_merge_series.py)、[客户端与恢复测试](test/integration/test_timeseries.py)和 [HA 测试](test/integration/test_merge_series_ha.py)。其余故障场景由[验证计划](docs/testing/post-merge.md)跟踪。
+具体用例见[生命周期与快照测试](test/integration/test_merge_series.py)、[客户端与恢复测试](test/integration/test_timeseries.py)和 [HA 测试](test/integration/test_merge_series_ha.py)。[验证计划](docs/testing/post-merge.md)列出了更广泛的故障场景。
 
 ## 当前验证结果
 
-**GraphFin 0.1.0-alpha 用于评估已通过验证的功能范围。** 当前尚未完成生产发布所需的验证。
+**GraphFin 0.1.0-alpha 仅供评估，尚未发布。** [当前候选版本](release/notes/0.1.0-alpha.md#validation-and-artifacts)为 `main` 分支的 `6a7fa8a5`（2026-11-27，UTC）。该版本尚未通过发布审批，也没有软件包或版本标签。
 
-[已记录的候选版本](release/notes/0.1.0-alpha.md#validation-and-artifacts) `5e31bacf50c2e1c0c2a9f6916f3a2c80f6ea46bc` 于 2026 年 9 月 22 日通过以下隔离测试：
+[验证记录](RELEASE.md#qualification-record)依据《管理员手册》第 7 章和 2026-12-01 的本地运行记录整理。该提交在 arm64 环境下全新构建后的验证结果如下：
 
-| 测试组 | 结果 | 范围 |
+| 测试组 | 通过数 / 总数 | 范围 |
 | --- | --- | --- |
-| 单元测试 | **110/110** | 选定的时序、生命周期、放置、路由与迁移组件回归测试 |
+| 单元测试 | **121/121** | 仅运行 `merge-unit` 过滤器选中的部分 `unit_test` 用例 |
 | 冒烟测试 | **4/4** | 金融与遥测数据在淘汰、重启、重建及快照还原后的行为 |
-| 客户端测试 | **14/14** | 客户端契约与恢复检查，使用真实的 `neo4j==4.4.6` 驱动 |
-| HA 测试 | **2/2** | 两类场景在主节点故障与重启后的序列一致性 |
+| 客户端测试 | **16/16** | 客户端契约与恢复检查，使用 `neo4j==4.4.6` 驱动 |
+| HA 测试 | **2/2** | 主节点故障与重启后，逐一核对各副本上已确认写入的序列数据 |
 
-四组测试均为**零失败、零必测用例跳过**。候选版本使用固定的 arm64 编译环境、CentOS 7.9、GCC 8.4.0，以及增量 `RelWithDebInfo` 构建。每次运行均记录源码标识、二进制哈希、命令、XML 结果与日志。
+四组测试均为**零失败、零跳过**。另有两组定向 GoogleTest 用例全部通过（**2/2 + 5/5**）。验证证据包当时保存在本机 `/tmp` 下，**未在仓库中归档**。
 
-这些结果仅适用于该候选版本及上述测试。最终的全新构建与软件包验证、兼容性样本、完整的 Sanitizer 检查，以及扩展故障和长时间稳定性测试仍待完成。软件包与 GitHub 预发布版本尚未发布。详见[发布状态](RELEASE.md)。
+[发布前仍需完成](RELEASE.md#remaining-release-requirements)：
+
+- 运行完整的 ASan、UBSan 和 TSan 检查，确定性能预算，完成 24 小时和 72 小时的稳定性测试。
+- 补齐时序操作的 ACL 拒绝访问测试矩阵。现有的 8/8 结果仅覆盖图级权限。
+- 合并 HA 混沌测试的初始化修复并重新验证。该套件在 `main` 上仅通过 4/11，应用本地修复后才通过 11/11。
+- 更新仍显示 TuGraph 4.5.2 的运行时横幅和 CLI。制作软件包、生成校验和，并执行全新安装及备份还原冒烟测试。
+- 归档证据并取得发布批准后，再创建 `v0.1.0-alpha` 标签和 GitHub 预发布版本。
 
 ## 架构
 
@@ -209,8 +216,8 @@ flowchart LR
 | --- | --- |
 | 属性图 | 继承自 TuGraph 的带标签顶点与边、普通属性、索引及图查询 |
 | 顶点与边的时间序列 | 具名字段、有类型的指标、微秒时间戳与空值 |
-| 时序写入 | 追加或替换观测点、更新单个指标、基于值的比较后更新，以及清空 |
-| 时序读取 | 精确时间点、包含两端的范围、最早与最新观测、计数及聚合 |
+| 时序写入 | 单点或批量追加与替换、更新单个指标、基于值的比较后更新，以及清空 |
+| 时序读取 | 精确时间点、包含两端的范围、最早与最新观测、计数及聚合。开发版还支持用 `series.as_of` 查询截至指定时刻的最新观测。 |
 | 图事务 | 每个图中的图记录与时序桶共享一个事务边界 |
 | 多图生命周期 | 独立存储、按需打开、受限准入、淘汰与生命周期指标 |
 | 客户端接口 | 通过 REST、RPC 和 Bolt 执行 Cypher，配套 Python 示例与明确的传输契约 |
@@ -233,7 +240,7 @@ flowchart LR
 - **观测可修改，但不保留修订历史。** 每个时间戳只存一个点。追加会替换已有点，省略的指标变为 null。暂不支持读取早期修订，也无法回答“当时已知什么”。普通图边本身不记录历史有效期。
 - **时间与数值约定由应用负责。** 时间戳精确到微秒，但不携带时区标识。新写入的非空 `DOUBLE` 值必须是有限值。需要精确定点数时，应用可以约定使用缩放后的 `INT64`；目前没有原生金融十进制定点类型。
 - **比较后更新基于当前值。** CAS 检查期望值，但不提供持久化请求去重或修订令牌。在其他写入者修正数据后重放旧写入，可能覆盖更新的数据。
-- **大范围读取与批量写入仍有限制。** 范围查询包含两端，结果会完整物化。有界流式读取、稳定游标与原生批量写入仍在规划中。
+- **大范围读取与批量写入仍有限制。** 范围查询包含两端，结果会完整物化。有界流式读取与稳定游标仍在规划中。`series.append_batch` 每次调用最多接受 100,000 个观测点。
 - **时序模式变更受到约束。** 指标重定义，以及不安全的字段 ID 移位变更会被阻止。稳定的序列身份与经过审查的迁移方案仍属于路线图工作。
 - **客户端需要遵循明确的契约。** REST/Bolt 的集合结果需要 JSON 解码，大整数 `INT64` 需要避免精度损失。时序写入使用 Cypher；GQL 时序语法仅部分支持。
 - **分布式分片尚未完成。** 放置组件尚未提供真实请求转发、服务端接收路径的 fencing 集成、放置元数据的复制或迁移数据搬运。目前不支持图内分片、跨分片查询和分布式事务。
@@ -245,20 +252,18 @@ flowchart LR
 
 按照[开发环境快速开始](docs/getting-started.md)克隆仓库及子模块，准备固定版本的编译镜像，构建本分支并启动本地服务。文档中包含服务启动命令和可运行的示例。
 
-准备好文档指定的环境后：
+准备好文档指定的环境后，先执行增量构建，再复用生成的二进制文件运行单元测试和冒烟测试：
 
 ```bash
-# 构建本分支；后续运行保留已有编译产物。
 CLEAN=0 JOBS=2 BUILD_TYPE=RelWithDebInfo bash qa/local/run.sh build
 
-# 复用二进制；以下命令不会重新编译。
 bash ci/merge/run.sh unit
 bash ci/merge/run.sh smoke
 ```
 
 运行器使用隔离的测试数据库，并记录源码、二进制和镜像来源。快速开始文档还说明了如何准备固定版本的客户端驱动，以及运行客户端和三节点 HA 测试。
 
-GraphFin 的公开软件包与运行镜像尚未发布。上游 TuGraph 运行镜像不包含 GraphFin 的原生时序和多图改动。当前仍使用 `lgraph_*` 可执行文件与 API 名称。
+该候选版本尚未发布官方软件包或运行镜像。上游 TuGraph 运行镜像不包含 GraphFin 的原生时序和多图改动。当前仍使用 `lgraph_*` 可执行文件与 API 名称。
 
 ## 文档与路线图
 
@@ -273,7 +278,7 @@ GraphFin 的公开软件包与运行镜像尚未发布。上游 TuGraph 运行�
 | [发布状态](RELEASE.md)与[候选版本说明](release/notes/0.1.0-alpha.md) | 已记录结果与发布阻塞项 |
 | [路线图](docs/roadmap.md) | 交付顺序与验收条件 |
 
-接下来的重点是完善运行可靠性验证、稳定序列身份、批量写入与有界读取、集成整图分片，以及提供历史分析基础能力。
+接下来的重点是完善运行可靠性验证、稳定序列身份、实现有界读取、集成整图分片，以及提供历史分析基础能力。
 
 继承的 TuGraph 手册仍可作为参考。其版本号和功能说明，与 GraphFin 当前的验证记录分开管理。
 

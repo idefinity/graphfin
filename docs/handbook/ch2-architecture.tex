@@ -1,0 +1,183 @@
+\chapter{运行机制与架构}
+
+管理员理解故障定位与容量规划，需要先看清请求走过哪些层。本章按“请求路径—存储—图生命周期—复制—备份”的顺序说明。
+
+\section{整体分层}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \node[gfb] (cli) at (-1.9,7.4) {应用客户端};
+  \node[note,anchor=west] at (-0.4,7.4) {Python / REST / Bolt / RPC};
+  \node[gfb] (proto) at (-1.9,6.3) {协议接入层};
+  \node[note,anchor=west] at (-0.4,6.3) {HTTP 7071 · RPC 9091 · Bolt 7687};
+  \node[gfb] (cypher) at (-1.9,5.2) {Cypher 与事务层};
+  \node[note,anchor=west] at (-0.4,5.2) {解析 · 计划 · 过程调用};
+  \node[gfb] (galaxy) at (-1.9,4.1) {Galaxy};
+  \node[note,anchor=west] at (-0.4,4.1) {图目录 · 访问控制 · 生命周期};
+  \draw[gfedge] (cli)--(proto); \draw[gfedge] (proto)--(cypher);
+  \draw[gfedge] (cypher)--(galaxy);
+
+  \draw[rounded corners=4pt,thick,draw=ibmblue,fill=ibmlight2,opacity=.45]
+    (-3.3,1.35) rectangle (6.6,3.35);
+  \node[anchor=west,font=\footnotesize\bfseries\color{ibmblue}] at (-3.1,3.28)
+    {一个具名图 = 一个 LMDB 存储};
+  \node[gfb] (txn) at (-1.9,2.35) {图事务};
+  \node[gfb] (rec) at (2.0,2.65) {顶点 · 边 · 属性 · 索引 · schema};
+  \node[gfb] (ser) at (2.0,1.75) {顶点/边序列桶 · 时间戳 · 度量};
+  \draw[gfedge] (txn)--(rec); \draw[gfedge] (txn)--(ser);
+  \draw[gfedge] (galaxy)--(-1.9,3.35);
+
+  \node[gfb] (disk) at (-1.9,0.35) {LMDB 页文件};
+  \draw[gfedge] (txn)--(disk);
+  \node[gfb] (ha) at (1.9,0.35) {复制层};
+  \node[gfb] (bk) at (5.3,0.35) {备份 / 快照};
+  \draw[gfedge,dashed] (ser)--(ha); \draw[gfedge,dashed] (rec)--(bk);
+\end{tikzpicture}
+\caption{分层架构与事务边界}
+\label{fig:architecture}
+\end{figure}
+
+\begin{specbox}[事务边界]
+事务域是\textbf{一个具名图}。图记录与序列桶在该图的 LMDB 存储内共享事务。
+跨图事务与全局一致多图快照不在当前版本的承诺中。
+\end{specbox}
+
+\section{写入路径}
+
+一次带序列字段的写请求，会依次经过协议接入、Cypher 执行、Galaxy 准入以及图事务。
+若启用了复制，写操作还会进入 Raft 日志并在各节点重放。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92,transform shape]
+  \foreach \x/\lab in {0/Client,2.4/Protocol,4.8/Cypher,7.2/Galaxy,9.6/LMDB,12.0/Raft}
+    \node[gfb] (\lab) at (\x,5.2) {\lab};
+  \draw[gfedge] (Client)--(Protocol);
+  \draw[gfedge] (Protocol)--(Cypher);
+  \draw[gfedge] (Cypher)--(Galaxy);
+  \draw[gfedge] (Galaxy)--(LMDB);
+  \draw[gfedge,dashed] (LMDB)-- node[note,above]{仅在启用复制时}(Raft);
+  \node[note,anchor=west] at (0.1,4.55){1. 发起 Cypher / Bolt Run};
+  \node[note,anchor=west] at (2.5,4.55){2. 解码请求};
+  \node[note,anchor=west] at (4.9,4.55){3. 解析、计划、过程调用};
+  \node[note,anchor=west] at (7.3,4.55){4. 图准入与权限检查};
+  \node[note,anchor=west] at (9.7,4.55){5. 单图事务提交};
+  \node[note,anchor=west] at (12.1,4.55){6. 复制到其他节点};
+  \node[gfbg] (ok) at (4.8,3.1) {已确认写入};
+  \draw[gfedge] (LMDB) -- (ok);
+  \node[note] at (4.8,2.5) {确认发生在图事务提交之后};
+\end{tikzpicture}
+\caption{写请求路径与确认点}
+\label{fig:writepath}
+\end{figure}
+
+\begin{cbox}[确认点与副本]
+“已确认写入”指图事务提交成功。复制是独立的一层；不要把一个节点上的确认等同于所有副本都已应用。
+\end{cbox}
+
+\section{序列桶的组织方式}
+
+序列字段由“拥有者 + 字段名 + 桶起始时间”定位。点查找先定位桶，再在桶内取对应时间戳；
+区间读取按时间顺序走多个桶；更正会重写受影响的桶，并与其他图修改共用同一事务。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,transform shape]
+  \draw[thick,ibmblue] (0,2.6)--(11,2.6);
+  \foreach \x/\lab in {0.5/{$t_0$},3.5/{$t_1$},6.5/{$t_2$},9.5/{$t_3$}}
+    \draw[ibmblue] (\x,2.45)--(\x,2.75) node[note,below] at (\x,2.32){\lab};
+  \foreach \x in {0.8,1.3,1.9,2.6,3.8,4.5,5.2,6.9,7.7,8.4,9.8}
+    \fill[ibmblue2] (\x,2.6) circle (2.2pt);
+  \foreach \a/\b in {0.2/3.2,3.2/6.2,6.2/9.2,9.2/10.8}
+    \draw[rounded corners=3pt,thick,draw=ibmgray,fill=gray!5]
+      (\a,1.6) rectangle (\b,2.15);
+  \foreach \a/\lab in {0.2/桶 A,3.2/桶 B,6.2/桶 C,9.2/桶 D}
+    \node[note] at (\a+0.85,1.87){\lab};
+  \draw[gfedge] (1.3,2.35)--(1.3,2.2);
+  \node[note,anchor=west] at (0.2,3.15){时间戳有序};
+  \node[note,anchor=west] at (0.2,0.95){桶内编码：时间戳 + 类型化度量，空值合法};
+  \node[note,anchor=west] at (0.2,0.45){\cmd{append_batch} 在每次调用中只对每个桶编解码一次};
+\end{tikzpicture}
+\caption{序列桶布局与点/区间读取路径}
+\label{fig:buckets}
+\end{figure}
+
+\section{多图生命周期与内存}
+
+图目录在启动时加载；图的存储按需打开。打开集受 \cmd{--max_open_graphs} 限制，
+空闲且未被钉住的图可被淘汰，后续访问再重新打开。正在执行的操作会持有引用，直到结束才释放。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,transform shape, node distance=3.2cm]
+  \node[gfb] (reg) at (0,1.8) {已注册\\仅目录项};
+  \node[gfbg] (open) at (4.2,1.8) {已打开\\占用存储资源};
+  \node[gfb] (closed) at (4.2,-0.5) {已关闭\\数据仍在磁盘};
+  \draw[gfedge] (reg)--node[note,above]{首次访问 / 懒打开}(open);
+  \draw[gfedge] (open)--node[note,right]{空闲超时淘汰}(closed);
+  \draw[gfedge] (closed)--node[note,left]{再次访问}(reg);
+  \node[note] at (2.1,2.55) {约 150--200 B / 图};
+  \node[note] at (6.0,1.2) {约 60 KiB + 50 KiB 常驻 / 打开图};
+\end{tikzpicture}
+\caption{图的注册、打开、淘汰与重开}
+\label{fig:graph-lifecycle}
+\end{figure}
+
+\begin{notebox}[运维含义]
+把 \cmd{--max_open_graphs} 调到工作集能接受的最低值，是控制常驻内存的首要旋钮。
+图目录里注册十万个图，本身只占很小的元数据空间；真正的成本来自“同时打开”的那部分。
+\end{notebox}
+
+\section{复制子系统的两个来源}
+
+版本树里存在两套互不共享状态的复制实现，它们可以同时运行。管理员必须先确认自己启用的是哪一套。
+
+\begin{table}[htbp]
+\centering
+\caption{两套 Raft 实现的对照}
+\label{tab:raft-two}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}X X@{}}
+\toprule
+\textbf{项目} & \textbf{传统 HA（braft）} & \textbf{Bolt HA}\\
+\midrule
+启用方式 & \cmd{enable_ha=true} & \cmd{bolt_port>0} 且 \cmd{bolt_raft_port>0}\\
+复制单元 & 序列化的 \cmd{LGraphRequest} & Bolt \cmd{Run} 的原始 Cypher 文本\\
+应用位置 & \cmd{HaStateMachine::on_apply} & 每个节点本地重新解析并执行 Cypher\\
+图身份 & 请求内部携带 & Cypher 的 \cmd{extra["db"]} 字符串\\
+快照 & 完整的 braft 快照 & 只保存元数据，靠日志追平\\
+线程 & brpc / braft 线程池 & 四个具名线程 + 定时器\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cbox}[拓扑事实]
+无论图数量多少，每个进程只有\textbf{一个} Raft 实例（不含两套同时启用的情形）。
+“N 个图 = N 个 Raft 组”的理解是错误的。
+\end{cbox}
+
+\section{备份与快照的四种机制}
+
+运维中“snapshot”这个词至少指向四件事，混淆会导致恢复失败。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \matrix (m) [matrix of nodes, nodes={gfb,minimum width=3.4cm,minimum height=1.25cm},
+               column sep=0.5cm,row sep=0.5cm] {
+    A · Bolt-Raft 快照 & B · braft 快照\\
+    C · 业务快照 \cmd{dbms.takeSnapshot} & D · 请求级增量 binlog\\
+  };
+  \node[note,below=0.15cm of m-1-1]{范围：Raft 日志元数据};
+  \node[note,below=0.15cm of m-1-2]{范围：整台服务器};
+  \node[note,below=0.15cm of m-2-1]{范围：全服务器所有图};
+  \node[note,below=0.15cm of m-2-2]{范围：请求级，在线追加};
+\end{tikzpicture}
+\caption{四种被称为“snapshot”的机制}
+\label{fig:snap-four}
+\end{figure}
+
+业务快照 \cmd{dbms.takeSnapshot()} 是整服务器、按图顺序执行的 O(N) 操作，
+持续时间随图数量增长。完整离线备份 \cmd{lgraph_backup} 会持有写锁，阻塞全部读写。
+
+\FloatBarrier
